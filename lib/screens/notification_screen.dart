@@ -166,13 +166,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
     // 3. Jika terkait tiket, lakukan navigasi ke TicketDetailScreen
     if (relatedId != null && relatedId.isNotEmpty && isTicket) {
-      final String title = item['title']?.toString() ??
-          item['subject']?.toString() ??
-          'Tiket #$relatedId';
-      final String message = item['message']?.toString() ??
-          item['content']?.toString() ??
-          item['body']?.toString() ??
-          title;
       final dynamic rawDate = item['createdAt'] ??
           item['created_at'] ??
           item['timestamp'] ??
@@ -184,7 +177,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         MaterialPageRoute(
           builder: (context) => TicketDetailScreen(
             ticketId: relatedId,
-            problem: message.isNotEmpty ? message : title,
+            problem: '',
             status: 'OPEN',
             createdAt: formattedDate.isNotEmpty ? formattedDate : '-',
           ),

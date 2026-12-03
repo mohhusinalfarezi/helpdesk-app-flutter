@@ -29,6 +29,9 @@ class TicketDetailScreen extends StatefulWidget {
 }
 
 class _TicketDetailScreenState extends State<TicketDetailScreen> {
+  final TextEditingController _messageController = TextEditingController();
+  final ScrollController _scrollController = ScrollController();
+
   late String _problem;
   late String _status;
   late String _createdAt;
@@ -38,18 +41,60 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
   int? _rating;
   String? _feedback;
 
+  // State Diskusi & Balasan Teknisi
+  List<Map<String, dynamic>> _messages = [];
+  bool _isLoadingMessages = true;
+  bool _isSendingMessage = false;
+  String _messagesError = '';
+
   @override
   void initState() {
     super.initState();
-    _problem = widget.problem;
     _status = widget.status;
     _createdAt = widget.createdAt;
     _technicianName = widget.technicianName;
     if (widget.ticketData != null) {
       _ticketData = widget.ticketData;
       _technicianName ??= _extractTechnicianName(_ticketData);
+      final initialDesc = _extractTicketDescription(_ticketData);
+      _problem = initialDesc.isNotEmpty ? initialDesc : widget.problem;
+    } else {
+      _problem = widget.problem;
     }
-    _fetchTicketDetails();
+    _refreshAll();
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  Future<String> _getCleanToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('jwt_token') ?? '';
+    if (token.startsWith('Bearer ')) {
+      return token.substring(7).trim();
+    }
+    return token.trim();
+  }
+
+  String _extractTicketDescription(dynamic data) {
+    if (data is Map) {
+      final desc = data['description']?.toString().trim();
+      if (desc != null && desc.isNotEmpty) return desc;
+      final prob = data['problem']?.toString().trim();
+      if (prob != null && prob.isNotEmpty) return prob;
+    }
+    return '';
+  }
+
+  Future<void> _refreshAll() async {
+    await Future.wait([
+      _fetchTicketDetails(),
+      _fetchMessages(),
+    ]);
   }
 
   String? _extractTechnicianName(dynamic data) {
@@ -76,10 +121,9 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     });
 
     try {
-      final prefs = await SharedPreferences.getInstance();
-      final token = prefs.getString('jwt_token');
+      final token = await _getCleanToken();
 
-      if (token != null && token.isNotEmpty) {
+      if (token.isNotEmpty) {
         dynamic matched;
 
         // 1. Coba ambil dari endpoint detail spesifik /api/tickets/{ticketId}
@@ -92,7 +136,16 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
             },
           );
           if (detailRes.statusCode == 200) {
-            matched = json.decode(detailRes.body);
+            final decoded = json.decode(detailRes.body);
+            if (decoded is Map) {
+              if (decoded['data'] is Map) {
+                matched = decoded['data'];
+              } else if (decoded['ticket'] is Map) {
+                matched = decoded['ticket'];
+              } else {
+                matched = decoded;
+              }
+            }
           }
         } catch (_) {}
 
@@ -107,7 +160,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
               },
             );
             if (response.statusCode == 200) {
-              final List<dynamic> data = json.decode(response.body);
+              final decoded = json.decode(response.body);
+              final List<dynamic> data = decoded is List
+                  ? decoded
+                  : (decoded is Map && decoded['data'] is List
+                      ? decoded['data']
+                      : []);
               matched = data.firstWhere(
                 (t) =>
                     t['ticketId']?.toString() == widget.ticketId ||
@@ -129,7 +187,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
               },
             );
             if (allRes.statusCode == 200) {
-              final List<dynamic> allData = json.decode(allRes.body);
+              final decoded = json.decode(allRes.body);
+              final List<dynamic> allData = decoded is List
+                  ? decoded
+                  : (decoded is Map && decoded['data'] is List
+                      ? decoded['data']
+                      : []);
               matched = allData.firstWhere(
                 (t) =>
                     t['ticketId']?.toString() == widget.ticketId ||
@@ -147,9 +210,9 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
               .trim()
               .toUpperCase();
 
-          final String newProblem = matched['description']?.toString() ??
-              matched['problem']?.toString() ??
-              _problem;
+          final String extractedDesc = _extractTicketDescription(matched);
+          final String newProblem =
+              extractedDesc.isNotEmpty ? extractedDesc : _problem;
 
           final dynamic rawDate = matched['reportDate'] ??
               matched['createdAt'] ??
@@ -203,6 +266,201 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     }
   }
 
+  Future<void> _fetchMessages() async {
+    if (!mounted) return;
+    setState(() {
+      _isLoadingMessages = _messages.isEmpty;
+      _messagesError = '';
+    });
+
+    try {
+      final token = await _getCleanToken();
+      if (token.isEmpty) {
+        if (mounted) {
+          setState(() {
+            _messagesError = 'Sesi login tidak valid. Silakan login ulang.';
+            _isLoadingMessages = false;
+          });
+        }
+        return;
+      }
+
+      final response = await http.get(
+        Uri.parse(
+          '${ApiConfig.baseUrl}/api/tickets/${widget.ticketId}/messages',
+        ),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final dynamic rawData = jsonDecode(response.body);
+        List<dynamic> list = [];
+        if (rawData is List) {
+          list = rawData;
+        } else if (rawData is Map && rawData['data'] is List) {
+          list = rawData['data'];
+        } else if (rawData is Map && rawData['messages'] is List) {
+          list = rawData['messages'];
+        }
+
+        final parsed = list.map<Map<String, dynamic>>((m) {
+          final sender = m is Map && m['sender'] is Map ? m['sender'] : null;
+          return {
+            'id': m['id']?.toString() ?? '',
+            'message': m['message']?.toString() ??
+                m['content']?.toString() ??
+                m['text']?.toString() ??
+                '',
+            'senderName': m['senderName']?.toString() ??
+                m['sender_name']?.toString() ??
+                sender?['name']?.toString() ??
+                sender?['fullName']?.toString() ??
+                sender?['username']?.toString() ??
+                'Pengguna',
+            'senderRole': m['senderRole']?.toString() ??
+                m['sender_role']?.toString() ??
+                sender?['role']?.toString() ??
+                '',
+            'createdAt': m['createdAt']?.toString() ??
+                m['created_at']?.toString() ??
+                m['timestamp']?.toString() ??
+                '',
+          };
+        }).toList();
+
+        if (mounted) {
+          setState(() {
+            _messages = parsed;
+            _isLoadingMessages = false;
+          });
+        }
+      } else {
+        if (mounted) {
+          setState(() {
+            _messagesError =
+                'Gagal memuat diskusi (HTTP ${response.statusCode})';
+            _isLoadingMessages = false;
+          });
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _messagesError = 'Gagal terhubung ke server: $e';
+          _isLoadingMessages = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _sendMessage() async {
+    final text = _messageController.text.trim();
+    if (text.isEmpty || _isSendingMessage) return;
+
+    setState(() => _isSendingMessage = true);
+
+    try {
+      final token = await _getCleanToken();
+      if (token.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Sesi login tidak valid. Silakan login ulang.'),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
+        }
+        return;
+      }
+
+      final response = await http.post(
+        Uri.parse(
+          '${ApiConfig.baseUrl}/api/tickets/${widget.ticketId}/messages',
+        ),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'message': text}),
+      );
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        _messageController.clear();
+        await _fetchMessages();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (_scrollController.hasClients) {
+            _scrollController.animateTo(
+              _scrollController.position.maxScrollExtent,
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOut,
+            );
+          }
+        });
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                'Gagal mengirim pesan (HTTP ${response.statusCode})',
+              ),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Kesalahan jaringan: $e'),
+            backgroundColor: Colors.redAccent,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isSendingMessage = false);
+      }
+    }
+  }
+
+  bool _isTechnicianMessage(Map<String, dynamic> msg) {
+    final role = (msg['senderRole'] ?? '').toString().trim().toUpperCase();
+    if (role.isNotEmpty) {
+      return role.contains('TECH') ||
+          role.contains('TEKNISI') ||
+          role.contains('ADMIN') ||
+          role.contains('STAFF') ||
+          role.contains('SUPPORT');
+    }
+    final senderName =
+        (msg['senderName'] ?? '').toString().trim().toLowerCase();
+    final techName = (_technicianName ?? '').trim().toLowerCase();
+    if (techName.isNotEmpty && senderName == techName) {
+      return true;
+    }
+    return false;
+  }
+
+  String _formatMessageTime(String? rawDate) {
+    if (rawDate == null || rawDate.trim().isEmpty) return '';
+    try {
+      final dt = DateTime.parse(rawDate.trim()).toLocal();
+      final now = DateTime.now();
+      final timeStr =
+          '${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}';
+      if (dt.year == now.year && dt.month == now.month && dt.day == now.day) {
+        return timeStr;
+      }
+      return '${dt.day.toString().padLeft(2, '0')}/${dt.month.toString().padLeft(2, '0')} $timeStr';
+    } catch (_) {
+      return rawDate;
+    }
+  }
+
   Color _getStatusColor() {
     switch (_status.toUpperCase()) {
       case 'OPEN':
@@ -250,13 +508,17 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
-      body: RefreshIndicator(
-        color: const Color(0xFF48CEA4),
-        onRefresh: _fetchTicketDetails,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          child: Column(
-            children: [
+      body: Column(
+        children: [
+          Expanded(
+            child: RefreshIndicator(
+              color: const Color(0xFF48CEA4),
+              onRefresh: _refreshAll,
+              child: SingleChildScrollView(
+                controller: _scrollController,
+                physics: const AlwaysScrollableScrollPhysics(),
+                child: Column(
+                  children: [
               // HEADER DENGAN TEMA HIJAU OVERLAP
               Stack(
                 clipBehavior: Clip.none,
@@ -317,7 +579,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                               ),
                             ),
                             GestureDetector(
-                              onTap: _isRefreshing ? null : _fetchTicketDetails,
+                              onTap: _isRefreshing ? null : _refreshAll,
                               child: Container(
                                 padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
@@ -466,10 +728,17 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          _problem,
-                          style: const TextStyle(
+                          _problem.trim().isEmpty && _isRefreshing
+                              ? 'Memuat deskripsi kendala...'
+                              : (_problem.trim().isNotEmpty ? _problem : '-'),
+                          style: TextStyle(
                             fontSize: 15,
-                            color: Color(0xFF1E293B),
+                            color: _problem.trim().isEmpty && _isRefreshing
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF1E293B),
+                            fontStyle: _problem.trim().isEmpty && _isRefreshing
+                                ? FontStyle.italic
+                                : FontStyle.normal,
                             height: 1.5,
                           ),
                         ),
@@ -553,6 +822,10 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                   ),
                 ),
               ),
+
+              // DISKUSI & BALASAN TEKNISI
+              const SizedBox(height: 24),
+              _buildDiscussionSection(),
 
               // RATING & FEEDBACK SECTION JIKA TIKET RESOLVED
               if (isResolved)
@@ -703,10 +976,390 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                           ),
                   ),
                 ),
-              const SizedBox(height: 40),
+              const SizedBox(height: 28),
             ],
           ),
         ),
+      ),
+          ),
+          if (isResolved)
+            _buildResolvedChatBanner()
+          else
+            _buildChatInputBar(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDiscussionSection() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Row(
+                  children: [
+                    Icon(
+                      Icons.forum_outlined,
+                      size: 18,
+                      color: Color(0xFF48CEA4),
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      'Diskusi & Balasan Teknisi',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E293B),
+                      ),
+                    ),
+                  ],
+                ),
+                InkWell(
+                  onTap: _isLoadingMessages ? null : _fetchMessages,
+                  borderRadius: BorderRadius.circular(20),
+                  child: const Padding(
+                    padding: EdgeInsets.all(4.0),
+                    child: Icon(
+                      Icons.refresh_rounded,
+                      size: 18,
+                      color: Color(0xFF64748B),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            if (_isLoadingMessages)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Color(0xFF48CEA4),
+                    ),
+                  ),
+                ),
+              )
+            else if (_messagesError.isNotEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFEF2F2),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: const Color(0xFFFECACA)),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      _messagesError,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFFB91C1C),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextButton.icon(
+                      onPressed: _fetchMessages,
+                      icon: const Icon(Icons.refresh, size: 16),
+                      label: const Text('Coba Lagi'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: const Color(0xFF48CEA4),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else if (_messages.isEmpty)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 24,
+                  horizontal: 16,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF8FAFC),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: const Column(
+                  children: [
+                    Icon(
+                      Icons.chat_bubble_outline_rounded,
+                      size: 32,
+                      color: Color(0xFF94A3B8),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Belum ada diskusi pada tiket ini.',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF475569),
+                      ),
+                    ),
+                    SizedBox(height: 4),
+                    Text(
+                      'Kirim pesan di bawah untuk berkomunikasi dengan teknisi.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF94A3B8),
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            else
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: _messages.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (context, index) {
+                  return _buildChatBubble(_messages[index]);
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildChatBubble(Map<String, dynamic> msg) {
+    final bool isTechnician = _isTechnicianMessage(msg);
+    final String senderName =
+        (msg['senderName']?.toString().trim().isNotEmpty ?? false)
+            ? msg['senderName'].toString().trim()
+            : (isTechnician ? 'Teknisi' : 'User');
+    final String messageText = msg['message']?.toString() ?? '';
+    final String timeStr = _formatMessageTime(msg['createdAt']?.toString());
+
+    return Align(
+      alignment: isTechnician ? Alignment.centerLeft : Alignment.centerRight,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: MediaQuery.of(context).size.width * 0.72,
+        ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(
+            color: isTechnician
+                ? const Color(0xFFE6F7F2)
+                : const Color(0xFF1E293B),
+            borderRadius: BorderRadius.only(
+              topLeft: const Radius.circular(16),
+              topRight: const Radius.circular(16),
+              bottomLeft: Radius.circular(isTechnician ? 4 : 16),
+              bottomRight: Radius.circular(isTechnician ? 16 : 4),
+            ),
+            border: isTechnician
+                ? Border.all(
+                    color: const Color(0xFF48CEA4).withValues(alpha: 0.45),
+                  )
+                : null,
+          ),
+          child: Column(
+            crossAxisAlignment: isTechnician
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.end,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isTechnician) ...[
+                    const Icon(
+                      Icons.engineering_outlined,
+                      size: 13,
+                      color: Color(0xFF0F766E),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                  Flexible(
+                    child: Text(
+                      senderName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: isTechnician
+                            ? const Color(0xFF0F766E)
+                            : const Color(0xFF48CEA4),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                messageText,
+                style: TextStyle(
+                  fontSize: 13.5,
+                  height: 1.4,
+                  color: isTechnician ? const Color(0xFF1E293B) : Colors.white,
+                ),
+              ),
+              if (timeStr.isNotEmpty) ...[
+                const SizedBox(height: 4),
+                Text(
+                  timeStr,
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: isTechnician
+                        ? const Color(0xFF0F766E).withValues(alpha: 0.7)
+                        : Colors.white.withValues(alpha: 0.7),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildChatInputBar() {
+    return Container(
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 12,
+        top: 10,
+        bottom: MediaQuery.of(context).padding.bottom + 10,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: const Border(
+          top: BorderSide(color: Color(0xFFE2E8F0)),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFF1F5F9),
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: TextField(
+                controller: _messageController,
+                textCapitalization: TextCapitalization.sentences,
+                minLines: 1,
+                maxLines: 4,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF1E293B),
+                ),
+                decoration: const InputDecoration(
+                  hintText: 'Tulis balasan atau pesan...',
+                  hintStyle: TextStyle(
+                    color: Color(0xFF94A3B8),
+                    fontSize: 14,
+                  ),
+                  border: InputBorder.none,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                ),
+                onSubmitted: (_) => _sendMessage(),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Container(
+            decoration: const BoxDecoration(
+              color: Color(0xFF48CEA4),
+              shape: BoxShape.circle,
+            ),
+            child: IconButton(
+              icon: _isSendingMessage
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(
+                      Icons.send_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+              onPressed: _isSendingMessage ? null : _sendMessage,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildResolvedChatBanner() {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.only(
+        left: 16,
+        right: 16,
+        top: 12,
+        bottom: MediaQuery.of(context).padding.bottom + 12,
+      ),
+      decoration: const BoxDecoration(
+        color: Color(0xFFF1F5F9),
+        border: Border(
+          top: BorderSide(color: Color(0xFFE2E8F0)),
+        ),
+      ),
+      child: const Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.lock_outline_rounded,
+            size: 16,
+            color: Color(0xFF64748B),
+          ),
+          SizedBox(width: 8),
+          Flexible(
+            child: Text(
+              'Masalah telah diselesaikan. Sesi chat ditutup.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF475569),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

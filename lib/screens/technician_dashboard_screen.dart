@@ -292,11 +292,12 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).cardColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (ctx) {
+        final isDark = Theme.of(ctx).brightness == Brightness.dark;
         return SafeArea(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -309,7 +310,7 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                     width: 44,
                     height: 5,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE2E8F0),
+                      color: Theme.of(ctx).colorScheme.outline,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),
@@ -317,22 +318,22 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                 const SizedBox(height: 20),
                 Text(
                   'Perbarui Status #$ticketId',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1E293B),
+                    color: Theme.of(ctx).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'Status saat ini: $currentStatus',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF94A3B8),
+                    color: Theme.of(ctx).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                Divider(height: 1, color: Theme.of(ctx).dividerColor),
                 const SizedBox(height: 8),
                 ...options.map((opt) {
                   final String key = opt['key'] as String;
@@ -345,7 +346,7 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                     margin: const EdgeInsets.symmetric(vertical: 4),
                     decoration: BoxDecoration(
                       color: isCurrent
-                          ? color.withValues(alpha: 0.08)
+                          ? color.withValues(alpha: isDark ? 0.2 : 0.08)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -353,7 +354,7 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                       leading: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.15),
+                          color: color.withValues(alpha: isDark ? 0.22 : 0.15),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(icon, color: color, size: 20),
@@ -364,14 +365,16 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                           fontSize: 14,
                           fontWeight:
                               isCurrent ? FontWeight.bold : FontWeight.w500,
-                          color: isCurrent ? color : const Color(0xFF1E293B),
+                          color: isCurrent
+                              ? color
+                              : Theme.of(ctx).colorScheme.onSurface,
                         ),
                       ),
                       trailing: isCurrent
                           ? Icon(Icons.check_circle, color: color, size: 20)
-                          : const Icon(
+                          : Icon(
                               Icons.chevron_right,
-                              color: Color(0xFFCBD5E1),
+                              color: Theme.of(ctx).colorScheme.onSurfaceVariant,
                               size: 18,
                             ),
                       onTap: () {
@@ -392,18 +395,18 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
     );
   }
 
-  Color _getStatusColor(String status) {
+  Color _getStatusColor(String status, {bool isDark = false}) {
     switch (status.toUpperCase()) {
       case 'OPEN':
-        return const Color(0xFF3B82F6);
+        return isDark ? const Color(0xFF60A5FA) : const Color(0xFF3B82F6);
       case 'IN_PROGRESS':
       case 'IN PROGRESS':
-        return const Color(0xFFF59E0B);
+        return isDark ? const Color(0xFFFBBF24) : const Color(0xFFF59E0B);
       case 'RESOLVED':
-        return const Color(0xFF48CEA4);
+        return isDark ? const Color(0xFF34D399) : const Color(0xFF48CEA4);
       case 'CLOSED':
       case 'DONE':
-        return const Color(0xFF64748B);
+        return isDark ? const Color(0xFF94ABA4) : const Color(0xFF64748B);
       default:
         return Colors.grey;
     }
@@ -444,22 +447,25 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
         _tickets.where((t) => t['status'] == 'RESOLVED').length;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           'technician_dashboard_title'.tr(),
-          style: const TextStyle(
-            color: Color(0xFF1E293B),
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).cardColor,
         elevation: 0,
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.inventory_2_outlined, color: Color(0xFF1E293B)),
+            icon: Icon(
+              Icons.inventory_2_outlined,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
             tooltip: 'manage_assets_title'.tr(),
             onPressed: () {
               Navigator.push(
@@ -471,7 +477,10 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.menu_book_outlined, color: Color(0xFF1E293B)),
+            icon: Icon(
+              Icons.menu_book_outlined,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
             tooltip: 'Basis Pengetahuan',
             onPressed: () {
               Navigator.push(
@@ -483,7 +492,10 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.campaign_outlined, color: Color(0xFF1E293B)),
+            icon: Icon(
+              Icons.campaign_outlined,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
             tooltip: 'Pengumuman',
             onPressed: () {
               Navigator.push(
@@ -544,12 +556,23 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
   }
 
   Widget _buildHeaderBanner() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? null : Theme.of(context).cardColor,
+        gradient: isDark
+            ? const LinearGradient(
+                colors: [Color(0xFF164A3A), Color(0xFF0F2E25)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              )
+            : null,
         borderRadius: BorderRadius.circular(18),
+        border: isDark
+            ? Border.all(color: const Color(0xFF20302B), width: 1)
+            : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -563,12 +586,14 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFF48CEA4).withValues(alpha: 0.12),
+              color: isDark
+                  ? const Color(0xFF1B2E28)
+                  : const Color(0xFF48CEA4).withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.engineering_rounded,
-              color: Color(0xFF48CEA4),
+              color: isDark ? const Color(0xFF34D399) : const Color(0xFF48CEA4),
               size: 28,
             ),
           ),
@@ -579,18 +604,22 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
               children: [
                 Text(
                   'Halo, $_userName 👋',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1E293B),
+                    color: isDark
+                        ? Colors.white
+                        : Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   'tech_greeting_subtitle'.tr(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF64748B),
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.8)
+                        : Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -613,7 +642,7 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
           child: _buildStatItem(
             label: 'summary_total'.tr(),
             count: total,
-            color: const Color(0xFF1E293B),
+            color: Theme.of(context).colorScheme.onSurface,
             icon: Icons.confirmation_number_outlined,
           ),
         ),
@@ -657,9 +686,9 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
       ),
       child: Column(
         children: [
@@ -677,9 +706,9 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
-              color: Color(0xFF64748B),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -710,13 +739,14 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                   fontSize: 13,
                   fontWeight:
                       isSelected ? FontWeight.bold : FontWeight.normal,
-                  color:
-                      isSelected ? Colors.white : const Color(0xFF64748B),
+                  color: isSelected
+                      ? Colors.white
+                      : Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
               ),
               selected: isSelected,
               selectedColor: const Color(0xFF48CEA4),
-              backgroundColor: Colors.white,
+              backgroundColor: Theme.of(context).cardColor,
               elevation: isSelected ? 1 : 0,
               pressElevation: 0,
               shape: RoundedRectangleBorder(
@@ -724,7 +754,7 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                 side: BorderSide(
                   color: isSelected
                       ? const Color(0xFF48CEA4)
-                      : const Color(0xFFE2E8F0),
+                      : Theme.of(context).colorScheme.outline,
                 ),
               ),
               onSelected: (_) {
@@ -754,7 +784,7 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -790,7 +820,7 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
@@ -802,18 +832,18 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
         ),
         child: Column(
           children: [
-            const Icon(
+            Icon(
               Icons.inbox_outlined,
               size: 48,
-              color: Color(0xFFCBD5E1),
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Belum ada tiket masuk',
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1E293B),
+                color: Theme.of(context).colorScheme.onSurface,
               ),
             ),
             const SizedBox(height: 4),
@@ -822,7 +852,10 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                   ? 'Saat ini belum ada tiket keluhan yang dilaporkan.'
                   : 'Tidak ada tiket dengan status $_selectedFilter.',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
+              style: TextStyle(
+                fontSize: 13,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -855,13 +888,17 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
 
     final bool isResolved = status.toUpperCase() == 'RESOLVED' ||
         status.toUpperCase() == 'DONE';
-    final Color statusColor = _getStatusColor(status);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color statusColor = _getStatusColor(status, isDark: isDark);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
+        border: isDark
+            ? Border.all(color: const Color(0xFF20302B), width: 1)
+            : null,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -912,10 +949,10 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                         const SizedBox(width: 4),
                         Text(
                           id,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1E293B),
+                            color: Theme.of(context).colorScheme.onSurface,
                           ),
                         ),
                       ],
@@ -926,10 +963,14 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: statusColor.withValues(alpha: 0.12),
+                        color: statusColor.withValues(
+                          alpha: isDark ? 0.15 : 0.12,
+                        ),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: statusColor.withValues(alpha: 0.3),
+                          color: statusColor.withValues(
+                            alpha: isDark ? 0.35 : 0.3,
+                          ),
                         ),
                       ),
                       child: Text(
@@ -961,7 +1002,7 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                               size: 16,
                               color: isFilled
                                   ? const Color(0xFFFFB800) // Oranye/emas
-                                  : const Color(0xFFCBD5E1),
+                                  : Theme.of(context).colorScheme.outline,
                             );
                           }),
                         ),
@@ -985,28 +1026,34 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9), // Latar belakang abu-abu pudar
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(
-                          color: const Color(0xFFE2E8F0),
+                          color: Theme.of(context).colorScheme.outline,
                         ),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.format_quote_rounded,
                             size: 14,
-                            color: Color(0xFF94A3B8),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               '"${feedback.trim()}"',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
                                 fontStyle: FontStyle.italic,
-                                color: Color(0xFF475569),
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                                 height: 1.3,
                               ),
                             ),
@@ -1021,18 +1068,18 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                 // Nama Pelapor
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.person_outline,
                       size: 15,
-                      color: Color(0xFF64748B),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 6),
                     Text(
                       customer,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF334155),
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ],
@@ -1044,14 +1091,14 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                   description,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF475569),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     height: 1.4,
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                Divider(height: 1, color: Theme.of(context).dividerColor),
                 const SizedBox(height: 10),
 
                 // Footer Kartu: Kategori, Tanggal, dan Tombol Ubah Status
@@ -1064,23 +1111,29 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest,
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.category_outlined,
                             size: 13,
-                            color: Color(0xFF64748B),
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             category,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
-                              color: Color(0xFF64748B),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -1093,9 +1146,9 @@ class _TechnicianDashboardScreenState extends State<TechnicianDashboardScreen> {
                     Expanded(
                       child: Text(
                         date,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: Color(0xFF94A3B8),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),

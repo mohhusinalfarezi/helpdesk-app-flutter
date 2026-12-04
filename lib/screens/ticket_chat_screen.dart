@@ -26,8 +26,6 @@ class TicketChatScreen extends StatefulWidget {
 class _TicketChatScreenState extends State<TicketChatScreen> {
   // ── Konstanta warna ────────────────────────────────────────
   static const Color _mintGreen = Color(0xFF48CEA4);
-  static const Color _navySlate = Color(0xFF1E293B);
-  static const Color _greyText = Color(0xFF94A3B8);
 
   // ── State ──────────────────────────────────────────────────
   final TextEditingController _messageController = TextEditingController();
@@ -280,9 +278,11 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
         'Chat Tiket #${widget.ticketCode ?? widget.ticketId}';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF0F4F8),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: _mintGreen,
+        backgroundColor: Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFF164A3A)
+            : _mintGreen,
         foregroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
@@ -390,22 +390,28 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
               Icon(
                 Icons.chat_bubble_outline,
                 size: 56,
-                color: _greyText.withValues(alpha: 0.5),
+                color: Theme.of(context)
+                    .colorScheme
+                    .onSurfaceVariant
+                    .withValues(alpha: 0.5),
               ),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Belum ada pesan',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: _navySlate,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Mulai percakapan dengan mengirim pesan pertama.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 13, color: _greyText),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -453,8 +459,8 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
         children: [
           Expanded(
             child: Divider(
-              color: _greyText.withValues(alpha: 0.3),
-              thickness: 0.5,
+              color: Theme.of(context).dividerColor,
+              thickness: 1,
             ),
           ),
           Padding(
@@ -464,14 +470,14 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
-                color: _greyText.withValues(alpha: 0.7),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
           Expanded(
             child: Divider(
-              color: _greyText.withValues(alpha: 0.3),
-              thickness: 0.5,
+              color: Theme.of(context).dividerColor,
+              thickness: 1,
             ),
           ),
         ],
@@ -496,7 +502,7 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
         ),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         decoration: BoxDecoration(
-          color: isMe ? _mintGreen : Colors.white,
+          color: isMe ? _mintGreen : Theme.of(context).cardColor,
           borderRadius: BorderRadius.only(
             topLeft: const Radius.circular(16),
             topRight: const Radius.circular(16),
@@ -533,7 +539,9 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
               message,
               style: TextStyle(
                 fontSize: 14,
-                color: isMe ? Colors.white : _navySlate,
+                color: isMe
+                    ? Colors.white
+                    : Theme.of(context).colorScheme.onSurface,
                 height: 1.4,
               ),
             ),
@@ -547,7 +555,7 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
                     fontSize: 10,
                     color: isMe
                         ? Colors.white.withValues(alpha: 0.7)
-                        : _greyText,
+                        : Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
@@ -567,7 +575,7 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
         bottom: MediaQuery.of(context).padding.bottom + 10,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -581,7 +589,7 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(24),
               ),
               child: TextField(
@@ -589,12 +597,18 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
                 textCapitalization: TextCapitalization.sentences,
                 maxLines: 4,
                 minLines: 1,
-                style: const TextStyle(fontSize: 14, color: _navySlate),
-                decoration: const InputDecoration(
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+                decoration: InputDecoration(
                   hintText: 'Tulis pesan...',
-                  hintStyle: TextStyle(color: _greyText, fontSize: 14),
+                  hintStyle: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 14,
+                  ),
                   border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(
+                  contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 10,
                   ),

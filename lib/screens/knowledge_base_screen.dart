@@ -280,52 +280,57 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
   }) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
-          children: [
-            Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626)),
-            SizedBox(width: 8),
-            Text(
-              'Hapus Artikel',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1E293B),
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final colorScheme = theme.colorScheme;
+        return AlertDialog(
+          backgroundColor: theme.cardColor,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Row(
+            children: [
+              const Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626)),
+              const SizedBox(width: 8),
+              Text(
+                'Hapus Artikel',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurface,
+                ),
               ),
+            ],
+          ),
+          content: Text(
+            'Apakah Anda yakin ingin menghapus artikel panduan "${item.title}"?\n\nTindakan ini tidak dapat dibatalkan.',
+            style: TextStyle(
+              fontSize: 14,
+              color: colorScheme.onSurfaceVariant,
+              height: 1.4,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(
+                'Batal',
+                style: TextStyle(color: colorScheme.onSurfaceVariant),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFDC2626),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: const Text('Hapus'),
             ),
           ],
-        ),
-        content: Text(
-          'Apakah Anda yakin ingin menghapus artikel panduan "${item.title}"?\n\nTindakan ini tidak dapat dibatalkan.',
-          style: const TextStyle(
-            fontSize: 14,
-            color: Color(0xFF475569),
-            height: 1.4,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(
-              'Batal',
-              style: TextStyle(color: Color(0xFF64748B)),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
+        );
+      },
     );
 
     if (confirmed == true && mounted) {
@@ -405,10 +410,13 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
       builder: (bottomSheetContext) {
         return StatefulBuilder(
           builder: (sbContext, setModalState) {
+            final theme = Theme.of(sbContext);
+            final colorScheme = theme.colorScheme;
+
             return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              decoration: BoxDecoration(
+                color: theme.cardColor,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
               ),
               padding: EdgeInsets.fromLTRB(
                 24,
@@ -429,7 +437,7 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                           width: 48,
                           height: 5,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE2E8F0),
+                            color: colorScheme.outline,
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
@@ -453,7 +461,7 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          const Column(
+                          Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
@@ -461,14 +469,14 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1E293B),
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               Text(
                                 'Panduan mandiri pemecahan masalah IT',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFF64748B),
+                                  color: colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -478,39 +486,40 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                       const SizedBox(height: 20),
 
                       // Field Judul Artikel
-                      const Text(
+                      Text(
                         'Judul Artikel',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E293B),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: titleController,
+                        style: TextStyle(color: colorScheme.onSurface),
                         decoration: InputDecoration(
                           hintText: 'Contoh: Panduan Mengatasi Wi-Fi Tidak Terdeteksi',
-                          hintStyle: const TextStyle(
-                            color: Color(0xFF94A3B8),
+                          hintStyle: TextStyle(
+                            color: colorScheme.onSurfaceVariant,
                             fontSize: 13,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFF8FAFC),
+                          fillColor: colorScheme.surfaceContainerHighest,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 12,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8F0),
+                            borderSide: BorderSide(
+                              color: colorScheme.outline,
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8F0),
+                            borderSide: BorderSide(
+                              color: colorScheme.outline,
                             ),
                           ),
                         ),
@@ -524,34 +533,36 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                       const SizedBox(height: 16),
 
                       // Dropdown Kategori
-                      const Text(
+                      Text(
                         'Kategori',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E293B),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         initialValue: selectedCategory,
+                        dropdownColor: theme.cardColor,
+                        style: TextStyle(color: colorScheme.onSurface),
                         decoration: InputDecoration(
                           filled: true,
-                          fillColor: const Color(0xFFF8FAFC),
+                          fillColor: colorScheme.surfaceContainerHighest,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 10,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8F0),
+                            borderSide: BorderSide(
+                              color: colorScheme.outline,
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8F0),
+                            borderSide: BorderSide(
+                              color: colorScheme.outline,
                             ),
                           ),
                         ),
@@ -580,12 +591,12 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                       const SizedBox(height: 16),
 
                       // Field Isi Panduan / Solusi
-                      const Text(
+                      Text(
                         'Isi Panduan / Solusi',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E293B),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -593,26 +604,27 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                         controller: solutionController,
                         maxLines: 6,
                         minLines: 4,
+                        style: TextStyle(color: colorScheme.onSurface),
                         decoration: InputDecoration(
                           hintText:
                               'Tuliskan langkah-langkah solusi secara berurutan...\nContoh:\n1. Restart perangkat router\n2. Periksa kabel LAN\n3. Flush DNS pada laptop',
-                          hintStyle: const TextStyle(
-                            color: Color(0xFF94A3B8),
+                          hintStyle: TextStyle(
+                            color: colorScheme.onSurfaceVariant,
                             fontSize: 13,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFF8FAFC),
+                          fillColor: colorScheme.surfaceContainerHighest,
                           contentPadding: const EdgeInsets.all(14),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8F0),
+                            borderSide: BorderSide(
+                              color: colorScheme.outline,
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8F0),
+                            borderSide: BorderSide(
+                              color: colorScheme.outline,
                             ),
                           ),
                         ),
@@ -766,10 +778,14 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final colorScheme = theme.colorScheme;
+        final isDark = theme.brightness == Brightness.dark;
+
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
           child: SafeArea(
@@ -785,7 +801,7 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                       width: 48,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE2E8F0),
+                        color: colorScheme.outline,
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -806,27 +822,29 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                         ),
                         child: Text(
                           article.category,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF0F9B73),
+                            color: isDark
+                                ? const Color(0xFF48CEA4)
+                                : const Color(0xFF0F9B73),
                           ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.schedule,
                             size: 14,
-                            color: Color(0xFF94A3B8),
+                            color: colorScheme.onSurfaceVariant,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             article.readingTime,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF94A3B8),
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -838,10 +856,10 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                   // Title
                   Text(
                     article.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1E293B),
+                      color: colorScheme.onSurface,
                       height: 1.3,
                     ),
                   ),
@@ -850,23 +868,23 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                   // Summary
                   Text(
                     article.summary,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
-                      color: Color(0xFF64748B),
+                      color: colorScheme.onSurfaceVariant,
                       height: 1.5,
                     ),
                   ),
                   const SizedBox(height: 18),
-                  const Divider(color: Color(0xFFF1F5F9), height: 1),
+                  Divider(color: theme.dividerColor, height: 1),
                   const SizedBox(height: 18),
 
                   // Step by Step Section Header
-                  const Text(
+                  Text(
                     'Langkah-Langkah Solusi:',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1E293B),
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -900,9 +918,9 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                           Expanded(
                             child: Text(
                               stepText,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
-                                color: Color(0xFF334155),
+                                color: colorScheme.onSurface,
                                 height: 1.5,
                               ),
                             ),
@@ -918,27 +936,35 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFFBEB),
+                        color: isDark
+                            ? const Color(0xFFD97706).withValues(alpha: 0.15)
+                            : const Color(0xFFFFFBEB),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: const Color(0xFFFDE68A),
+                          color: isDark
+                              ? const Color(0xFFD97706).withValues(alpha: 0.4)
+                              : const Color(0xFFFDE68A),
                         ),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.lightbulb_outline,
-                            color: Color(0xFFD97706),
+                            color: isDark
+                                ? const Color(0xFFFBBF24)
+                                : const Color(0xFFD97706),
                             size: 20,
                           ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Text(
                               article.tip,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF92400E),
+                                color: isDark
+                                    ? const Color(0xFFFDE68A)
+                                    : const Color(0xFF92400E),
                                 height: 1.4,
                               ),
                             ),
@@ -972,7 +998,11 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFFFCA5A5)),
+                            side: BorderSide(
+                              color: isDark
+                                  ? const Color(0xFFDC2626).withValues(alpha: 0.5)
+                                  : const Color(0xFFFCA5A5),
+                            ),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 14,
@@ -988,7 +1018,9 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                         child: ElevatedButton(
                           onPressed: () => Navigator.pop(ctx),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1E293B),
+                            backgroundColor: isDark
+                                ? const Color(0xFF48CEA4)
+                                : const Color(0xFF1E293B),
                             foregroundColor: Colors.white,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -1018,33 +1050,36 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
     final filtered = _filteredArticles;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           'knowledge_base_title'.tr(),
-          style: const TextStyle(
-            color: Color(0xFF1E293B),
+          style: TextStyle(
+            color: colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: theme.cardColor,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
-            color: Color(0xFF1E293B),
+            color: colorScheme.onSurface,
             size: 18,
           ),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: Color(0xFF1E293B)),
+            icon: Icon(Icons.refresh, color: colorScheme.onSurface),
             tooltip: 'Segarkan',
             onPressed: _fetchArticles,
           ),
@@ -1071,13 +1106,14 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
           children: [
             // Search & Filter Header Container
             Container(
-              color: Colors.white,
+              color: theme.cardColor,
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
               child: Column(
                 children: [
                   // Search Bar
                   TextField(
                     controller: _searchController,
+                    style: TextStyle(color: colorScheme.onSurface),
                     onChanged: (val) {
                       setState(() {
                         _searchQuery = val;
@@ -1085,20 +1121,20 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                     },
                     decoration: InputDecoration(
                       hintText: 'Cari panduan solutif (misal: Wi-Fi, printer)...',
-                      hintStyle: const TextStyle(
-                        color: Color(0xFF94A3B8),
+                      hintStyle: TextStyle(
+                        color: colorScheme.onSurfaceVariant,
                         fontSize: 13,
                       ),
-                      prefixIcon: const Icon(
+                      prefixIcon: Icon(
                         Icons.search,
-                        color: Color(0xFF94A3B8),
+                        color: colorScheme.onSurfaceVariant,
                         size: 22,
                       ),
                       suffixIcon: _searchQuery.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(
+                              icon: Icon(
                                 Icons.cancel,
-                                color: Color(0xFF94A3B8),
+                                color: colorScheme.onSurfaceVariant,
                                 size: 18,
                               ),
                               onPressed: () {
@@ -1110,7 +1146,7 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                             )
                           : null,
                       filled: true,
-                      fillColor: const Color(0xFFF1F5F9),
+                      fillColor: colorScheme.surfaceContainerHighest,
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 12,
@@ -1151,7 +1187,7 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? const Color(0xFF48CEA4)
-                                  : const Color(0xFFF1F5F9),
+                                  : colorScheme.surfaceContainerHighest,
                               borderRadius: BorderRadius.circular(20),
                             ),
                             child: Center(
@@ -1164,7 +1200,7 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                                       : FontWeight.w500,
                                   color: isSelected
                                       ? Colors.white
-                                      : const Color(0xFF64748B),
+                                      : colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ),
@@ -1198,8 +1234,11 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.all(16),
-                                    decoration: const BoxDecoration(
-                                      color: Color(0xFFFEE2E2),
+                                    decoration: BoxDecoration(
+                                      color: isDark
+                                          ? const Color(0xFFDC2626)
+                                              .withValues(alpha: 0.15)
+                                          : const Color(0xFFFEE2E2),
                                       shape: BoxShape.circle,
                                     ),
                                     child: const Icon(
@@ -1212,9 +1251,9 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                                   Text(
                                     _errorMessage,
                                     textAlign: TextAlign.center,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
-                                      color: Color(0xFF64748B),
+                                      color: colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                                   const SizedBox(height: 16),
@@ -1252,32 +1291,33 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                                     children: [
                                       Container(
                                         padding: const EdgeInsets.all(16),
-                                        decoration: const BoxDecoration(
-                                          color: Color(0xFFF1F5F9),
+                                        decoration: BoxDecoration(
+                                          color: colorScheme
+                                              .surfaceContainerHighest,
                                           shape: BoxShape.circle,
                                         ),
-                                        child: const Icon(
+                                        child: Icon(
                                           Icons.search_off_rounded,
                                           size: 48,
-                                          color: Color(0xFF94A3B8),
+                                          color: colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                       const SizedBox(height: 16),
-                                      const Text(
+                                      Text(
                                         'Tidak Ada Artikel Ditemukan',
                                         style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,
-                                          color: Color(0xFF1E293B),
+                                          color: colorScheme.onSurface,
                                         ),
                                       ),
                                       const SizedBox(height: 6),
-                                      const Text(
+                                      Text(
                                         'Coba gunakan kata kunci pencarian yang lain atau ganti filter kategori.',
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           fontSize: 13,
-                                          color: Color(0xFF64748B),
+                                          color: colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                       if (_isStaff) ...[
@@ -1319,16 +1359,16 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                                   child: Container(
                                     padding: const EdgeInsets.all(16),
                                     decoration: BoxDecoration(
-                                      color: Colors.white,
+                                      color: theme.cardColor,
                                       borderRadius: BorderRadius.circular(16),
                                       border: Border.all(
-                                        color: const Color(0xFFE2E8F0)
-                                            .withValues(alpha: 0.6),
+                                        color: colorScheme.outline.withValues(
+                                            alpha: isDark ? 1.0 : 0.6),
                                       ),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: Colors.black
-                                              .withValues(alpha: 0.03),
+                                          color: Colors.black.withValues(
+                                              alpha: isDark ? 0.2 : 0.03),
                                           blurRadius: 10,
                                           offset: const Offset(0, 4),
                                         ),
@@ -1362,33 +1402,37 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                                                 vertical: 3,
                                               ),
                                               decoration: BoxDecoration(
-                                                color: const Color(0xFFF1F5F9),
+                                                color: colorScheme
+                                                    .surfaceContainerHighest,
                                                 borderRadius:
                                                     BorderRadius.circular(6),
                                               ),
                                               child: Text(
                                                 article.category,
-                                                style: const TextStyle(
+                                                style: TextStyle(
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w600,
-                                                  color: Color(0xFF64748B),
+                                                  color: colorScheme
+                                                      .onSurfaceVariant,
                                                 ),
                                               ),
                                             ),
                                             const Spacer(),
                                             Row(
                                               children: [
-                                                const Icon(
+                                                Icon(
                                                   Icons.schedule,
                                                   size: 12,
-                                                  color: Color(0xFF94A3B8),
+                                                  color: colorScheme
+                                                      .onSurfaceVariant,
                                                 ),
                                                 const SizedBox(width: 4),
                                                 Text(
                                                   article.readingTime,
-                                                  style: const TextStyle(
+                                                  style: TextStyle(
                                                     fontSize: 11,
-                                                    color: Color(0xFF94A3B8),
+                                                    color: colorScheme
+                                                        .onSurfaceVariant,
                                                   ),
                                                 ),
                                               ],
@@ -1418,10 +1462,10 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                                         // Title
                                         Text(
                                           article.title,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 15,
                                             fontWeight: FontWeight.bold,
-                                            color: Color(0xFF1E293B),
+                                            color: colorScheme.onSurface,
                                             height: 1.3,
                                           ),
                                         ),
@@ -1430,9 +1474,9 @@ class _KnowledgeBaseScreenState extends State<KnowledgeBaseScreen> {
                                         // Summary
                                         Text(
                                           article.summary,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 13,
-                                            color: Color(0xFF64748B),
+                                            color: colorScheme.onSurfaceVariant,
                                             height: 1.4,
                                           ),
                                           maxLines: 2,

@@ -196,24 +196,25 @@ class _ServiceCatalogScreenState extends State<ServiceCatalogScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           'service_catalog_title'.tr(),
-          style: const TextStyle(
-            color: Color(0xFF1E293B),
+          style: TextStyle(
+            color: theme.colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: theme.cardColor,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
-            color: Color(0xFF1E293B),
+            color: theme.colorScheme.onSurface,
             size: 18,
           ),
           onPressed: () => Navigator.pop(context),
@@ -235,6 +236,9 @@ class _ServiceCatalogScreenState extends State<ServiceCatalogScreen> {
   }
 
   Widget _buildBody() {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     if (_isLoading) {
       return const Center(
         child: CircularProgressIndicator(color: Color(0xFF48CEA4)),
@@ -251,8 +255,10 @@ class _ServiceCatalogScreenState extends State<ServiceCatalogScreen> {
             children: [
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFEE2E2),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFFEF4444).withValues(alpha: 0.15)
+                      : const Color(0xFFFEE2E2),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -264,19 +270,19 @@ class _ServiceCatalogScreenState extends State<ServiceCatalogScreen> {
               const SizedBox(height: 16),
               Text(
                 'error_occurred'.tr(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 _errorMessage!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF64748B),
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 20),
@@ -331,19 +337,19 @@ class _ServiceCatalogScreenState extends State<ServiceCatalogScreen> {
               const SizedBox(height: 20),
               Text(
                 'no_catalogs_title'.tr(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 'no_catalogs_desc'.tr(),
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF64748B),
+                  color: theme.colorScheme.onSurfaceVariant,
                   height: 1.4,
                 ),
               ),
@@ -390,6 +396,7 @@ class _ServiceCatalogScreenState extends State<ServiceCatalogScreen> {
   }
 
   Widget _buildCatalogCard(Map<String, dynamic> item) {
+    final theme = Theme.of(context);
     final title = (item['title'] ?? item['name'] ?? 'Layanan IT').toString();
     final category = (item['category'] ?? 'Umum').toString();
     final description =
@@ -407,9 +414,9 @@ class _ServiceCatalogScreenState extends State<ServiceCatalogScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFF1F5F9)),
+        border: Border.all(color: theme.colorScheme.outline),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.03),
@@ -449,10 +456,10 @@ class _ServiceCatalogScreenState extends State<ServiceCatalogScreen> {
                     children: [
                       Text(
                         title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
+                          color: theme.colorScheme.onSurface,
                           height: 1.25,
                         ),
                       ),
@@ -485,24 +492,24 @@ class _ServiceCatalogScreenState extends State<ServiceCatalogScreen> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5F9),
+                              color: theme.colorScheme.surfaceContainerHighest,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Icon(
+                                Icon(
                                   Icons.access_time_rounded,
                                   size: 12,
-                                  color: Color(0xFF64748B),
+                                  color: theme.colorScheme.onSurfaceVariant,
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
                                   slaEstimate,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF64748B),
+                                    color: theme.colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ],
@@ -519,14 +526,14 @@ class _ServiceCatalogScreenState extends State<ServiceCatalogScreen> {
             // Deskripsi layanan
             Text(
               description,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
-                color: Color(0xFF64748B),
+                color: theme.colorScheme.onSurfaceVariant,
                 height: 1.4,
               ),
             ),
             const SizedBox(height: 16),
-            const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            Divider(height: 1, color: theme.dividerColor),
             const SizedBox(height: 12),
             // Tombol Ajukan Permintaan
             SizedBox(

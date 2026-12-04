@@ -25,12 +25,16 @@ Future<void> showRatingDialog(
 
       return StatefulBuilder(
         builder: (context, setDialogState) {
+          final theme = Theme.of(context);
+          final colorScheme = theme.colorScheme;
+          final isDark = theme.brightness == Brightness.dark;
+
           return Dialog(
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(24),
             ),
             elevation: 8,
-            backgroundColor: Colors.white,
+            backgroundColor: theme.cardColor,
             child: SingleChildScrollView(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
@@ -41,10 +45,14 @@ Future<void> showRatingDialog(
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFFBEB),
+                        color: isDark
+                            ? const Color(0xFFF59E0B).withValues(alpha: 0.15)
+                            : const Color(0xFFFFFBEB),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFFFDE68A),
+                          color: isDark
+                              ? const Color(0xFFF59E0B).withValues(alpha: 0.4)
+                              : const Color(0xFFFDE68A),
                           width: 2,
                         ),
                       ),
@@ -60,10 +68,10 @@ Future<void> showRatingDialog(
                     Text(
                       'rating_title'.tr(),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1E293B),
+                        color: colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -72,9 +80,9 @@ Future<void> showRatingDialog(
                     Text(
                       'rating_subtitle'.tr(),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF64748B),
+                        color: colorScheme.onSurfaceVariant,
                         height: 1.4,
                       ),
                     ),
@@ -102,7 +110,9 @@ Future<void> showRatingDialog(
                               size: 40,
                               color: isFilled
                                   ? const Color(0xFFFFB800)
-                                  : const Color(0xFFCBD5E1),
+                                  : (isDark
+                                      ? colorScheme.outline
+                                      : const Color(0xFFCBD5E1)),
                             ),
                           ),
                         );
@@ -127,13 +137,17 @@ Future<void> showRatingDialog(
                         padding: const EdgeInsets.all(10),
                         margin: const EdgeInsets.only(bottom: 12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFEE2E2),
+                          color: isDark
+                              ? const Color(0xFFDC2626).withValues(alpha: 0.15)
+                              : const Color(0xFFFEE2E2),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text(
                           errorMessage!,
-                          style: const TextStyle(
-                            color: Color(0xFFDC2626),
+                          style: TextStyle(
+                            color: isDark
+                                ? const Color(0xFFF87171)
+                                : const Color(0xFFDC2626),
                             fontSize: 12,
                           ),
                           textAlign: TextAlign.center,
@@ -147,22 +161,23 @@ Future<void> showRatingDialog(
                       maxLines: 3,
                       minLines: 2,
                       enabled: !isSubmitting,
+                      style: TextStyle(color: colorScheme.onSurface),
                       decoration: InputDecoration(
                         hintText: 'feedback_hint'.tr(),
-                        hintStyle: const TextStyle(
-                          color: Color(0xFF94A3B8),
+                        hintStyle: TextStyle(
+                          color: colorScheme.onSurfaceVariant,
                           fontSize: 13,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFF8FAFC),
+                        fillColor: colorScheme.surfaceContainerHighest,
                         contentPadding: const EdgeInsets.all(14),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                          borderSide: BorderSide(color: colorScheme.outline),
                         ),
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
-                          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                          borderSide: BorderSide(color: colorScheme.outline),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -186,15 +201,15 @@ Future<void> showRatingDialog(
                                 : () => Navigator.of(dialogContext).pop(false),
                             style: OutlinedButton.styleFrom(
                               padding: const EdgeInsets.symmetric(vertical: 14),
-                              side: const BorderSide(color: Color(0xFFE2E8F0)),
+                              side: BorderSide(color: colorScheme.outline),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                             child: Text(
                               'cancel'.tr(),
-                              style: const TextStyle(
-                                color: Color(0xFF64748B),
+                              style: TextStyle(
+                                color: colorScheme.onSurfaceVariant,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

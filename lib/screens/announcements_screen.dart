@@ -291,52 +291,57 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
   }) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
-          children: [
-            Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626)),
-            SizedBox(width: 8),
-            Text(
-              'Hapus Pengumuman',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF1E293B),
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final colorScheme = theme.colorScheme;
+        return AlertDialog(
+          backgroundColor: theme.cardColor,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Row(
+            children: [
+              const Icon(Icons.warning_amber_rounded, color: Color(0xFFDC2626)),
+              const SizedBox(width: 8),
+              Text(
+                'Hapus Pengumuman',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurface,
+                ),
               ),
+            ],
+          ),
+          content: Text(
+            'Apakah Anda yakin ingin menghapus pengumuman "${item.title}"?\n\nTindakan ini tidak dapat dibatalkan.',
+            style: TextStyle(
+              fontSize: 14,
+              color: colorScheme.onSurfaceVariant,
+              height: 1.4,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(
+                'Batal',
+                style: TextStyle(color: colorScheme.onSurfaceVariant),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFFDC2626),
+                foregroundColor: Colors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: const Text('Hapus'),
             ),
           ],
-        ),
-        content: Text(
-          'Apakah Anda yakin ingin menghapus pengumuman "${item.title}"?\n\nTindakan ini tidak dapat dibatalkan.',
-          style: const TextStyle(
-            fontSize: 14,
-            color: Color(0xFF475569),
-            height: 1.4,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(
-              'Batal',
-              style: TextStyle(color: Color(0xFF64748B)),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            child: const Text('Hapus'),
-          ),
-        ],
-      ),
+        );
+      },
     );
 
     if (confirmed == true && mounted) {
@@ -417,10 +422,13 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
       builder: (bottomSheetContext) {
         return StatefulBuilder(
           builder: (sbContext, setModalState) {
+            final theme = Theme.of(sbContext);
+            final colorScheme = theme.colorScheme;
+
             return Container(
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              decoration: BoxDecoration(
+                color: theme.cardColor,
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
               ),
               padding: EdgeInsets.fromLTRB(
                 24,
@@ -441,7 +449,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                           width: 48,
                           height: 5,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE2E8F0),
+                            color: colorScheme.outline,
                             borderRadius: BorderRadius.circular(10),
                           ),
                         ),
@@ -465,7 +473,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                             ),
                           ),
                           const SizedBox(width: 12),
-                          const Column(
+                          Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
@@ -473,14 +481,14 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                                 style: TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1E293B),
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                               Text(
                                 'Publikasikan informasi resmi untuk pengguna',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: Color(0xFF64748B),
+                                  color: colorScheme.onSurfaceVariant,
                                 ),
                               ),
                             ],
@@ -490,39 +498,40 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                       const SizedBox(height: 20),
 
                       // Field Judul
-                      const Text(
+                      Text(
                         'Judul Pengumuman',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E293B),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
                       TextFormField(
                         controller: titleController,
+                        style: TextStyle(color: colorScheme.onSurface),
                         decoration: InputDecoration(
                           hintText: 'Contoh: Pemeliharaan Jaringan Gedung B',
-                          hintStyle: const TextStyle(
-                            color: Color(0xFF94A3B8),
+                          hintStyle: TextStyle(
+                            color: colorScheme.onSurfaceVariant,
                             fontSize: 13,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFF8FAFC),
+                          fillColor: colorScheme.surfaceContainerHighest,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 12,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8F0),
+                            borderSide: BorderSide(
+                              color: colorScheme.outline,
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8F0),
+                            borderSide: BorderSide(
+                              color: colorScheme.outline,
                             ),
                           ),
                         ),
@@ -542,34 +551,36 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Kategori',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF1E293B),
+                                    color: colorScheme.onSurface,
                                   ),
                                 ),
                                 const SizedBox(height: 6),
                                 DropdownButtonFormField<String>(
                                   initialValue: selectedCategory,
+                                  dropdownColor: theme.cardColor,
+                                  style: TextStyle(color: colorScheme.onSurface),
                                   decoration: InputDecoration(
                                     filled: true,
-                                    fillColor: const Color(0xFFF8FAFC),
+                                    fillColor: colorScheme.surfaceContainerHighest,
                                     contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 12,
                                       vertical: 10,
                                     ),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFFE2E8F0),
+                                      borderSide: BorderSide(
+                                        color: colorScheme.outline,
                                       ),
                                     ),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFFE2E8F0),
+                                      borderSide: BorderSide(
+                                        color: colorScheme.outline,
                                       ),
                                     ),
                                   ),
@@ -607,34 +618,36 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
+                                Text(
                                   'Tag / Prioritas',
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: Color(0xFF1E293B),
+                                    color: colorScheme.onSurface,
                                   ),
                                 ),
                                 const SizedBox(height: 6),
                                 DropdownButtonFormField<String>(
                                   initialValue: selectedPriority,
+                                  dropdownColor: theme.cardColor,
+                                  style: TextStyle(color: colorScheme.onSurface),
                                   decoration: InputDecoration(
                                     filled: true,
-                                    fillColor: const Color(0xFFF8FAFC),
+                                    fillColor: colorScheme.surfaceContainerHighest,
                                     contentPadding: const EdgeInsets.symmetric(
                                       horizontal: 12,
                                       vertical: 10,
                                     ),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFFE2E8F0),
+                                      borderSide: BorderSide(
+                                        color: colorScheme.outline,
                                       ),
                                     ),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      borderSide: const BorderSide(
-                                        color: Color(0xFFE2E8F0),
+                                      borderSide: BorderSide(
+                                        color: colorScheme.outline,
                                       ),
                                     ),
                                   ),
@@ -672,12 +685,12 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                       const SizedBox(height: 16),
 
                       // Field Isi Pengumuman
-                      const Text(
+                      Text(
                         'Isi Pengumuman',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1E293B),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -685,26 +698,27 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                         controller: contentController,
                         maxLines: 5,
                         minLines: 3,
+                        style: TextStyle(color: colorScheme.onSurface),
                         decoration: InputDecoration(
                           hintText:
                               'Tuliskan isi detail pengumuman, jadwal pelaksanaan, atau instruksi langkah kerja...',
-                          hintStyle: const TextStyle(
-                            color: Color(0xFF94A3B8),
+                          hintStyle: TextStyle(
+                            color: colorScheme.onSurfaceVariant,
                             fontSize: 13,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFF8FAFC),
+                          fillColor: colorScheme.surfaceContainerHighest,
                           contentPadding: const EdgeInsets.all(14),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8F0),
+                            borderSide: BorderSide(
+                              color: colorScheme.outline,
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(
-                              color: Color(0xFFE2E8F0),
+                            borderSide: BorderSide(
+                              color: colorScheme.outline,
                             ),
                           ),
                         ),
@@ -858,10 +872,14 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
+        final theme = Theme.of(ctx);
+        final colorScheme = theme.colorScheme;
+        final isDark = theme.brightness == Brightness.dark;
+
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          decoration: BoxDecoration(
+            color: theme.cardColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           padding: const EdgeInsets.fromLTRB(24, 12, 24, 24),
           child: SafeArea(
@@ -877,7 +895,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                       width: 48,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE2E8F0),
+                        color: colorScheme.outline,
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -893,7 +911,9 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: item.badgeColor,
+                          color: isDark
+                              ? item.badgeTextColor.withValues(alpha: 0.18)
+                              : item.badgeColor,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -913,32 +933,32 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF1F5F9),
+                          color: colorScheme.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           item.category,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF64748B),
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ),
                       const Spacer(),
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.calendar_today_outlined,
                             size: 14,
-                            color: Color(0xFF94A3B8),
+                            color: colorScheme.onSurfaceVariant,
                           ),
                           const SizedBox(width: 5),
                           Text(
                             item.date,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF94A3B8),
+                              color: colorScheme.onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -950,15 +970,15 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                   // Title
                   Text(
                     item.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1E293B),
+                      color: colorScheme.onSurface,
                       height: 1.3,
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Divider(color: Color(0xFFF1F5F9), height: 1),
+                  Divider(color: theme.dividerColor, height: 1),
                   const SizedBox(height: 16),
 
                   // Full Content
@@ -966,9 +986,9 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                     item.fullContent.isNotEmpty
                         ? item.fullContent
                         : item.summary,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
-                      color: Color(0xFF334155),
+                      color: colorScheme.onSurface,
                       height: 1.6,
                     ),
                   ),
@@ -996,7 +1016,11 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                             ),
                           ),
                           style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Color(0xFFFCA5A5)),
+                            side: BorderSide(
+                              color: isDark
+                                  ? const Color(0xFFDC2626).withValues(alpha: 0.5)
+                                  : const Color(0xFFFCA5A5),
+                            ),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 14,
@@ -1012,7 +1036,9 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                         child: ElevatedButton(
                           onPressed: () => Navigator.pop(ctx),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF1E293B),
+                            backgroundColor: isDark
+                                ? const Color(0xFF48CEA4)
+                                : const Color(0xFF1E293B),
                             foregroundColor: Colors.white,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(vertical: 14),
@@ -1042,31 +1068,35 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           'announcements_title'.tr(),
-          style: const TextStyle(
-            color: Color(0xFF1E293B),
+          style: TextStyle(
+            color: colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: theme.cardColor,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
-            color: Color(0xFF1E293B),
+            color: colorScheme.onSurface,
             size: 18,
           ),
           onPressed: () => Navigator.pop(context),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.refresh, color: Color(0xFF1E293B)),
+            icon: Icon(Icons.refresh, color: colorScheme.onSurface),
             tooltip: 'Segarkan',
             onPressed: _fetchAnnouncements,
           ),
@@ -1108,8 +1138,11 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                           children: [
                             Container(
                               padding: const EdgeInsets.all(16),
-                              decoration: const BoxDecoration(
-                                color: Color(0xFFFEE2E2),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? const Color(0xFFDC2626)
+                                        .withValues(alpha: 0.15)
+                                    : const Color(0xFFFEE2E2),
                                 shape: BoxShape.circle,
                               ),
                               child: const Icon(
@@ -1122,9 +1155,9 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                             Text(
                               _errorMessage,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
-                                color: Color(0xFF64748B),
+                                color: colorScheme.onSurfaceVariant,
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -1159,32 +1192,32 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                               children: [
                                 Container(
                                   padding: const EdgeInsets.all(20),
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFFF1F5F9),
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.surfaceContainerHighest,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.campaign_outlined,
                                     size: 48,
-                                    color: Color(0xFF94A3B8),
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                                 const SizedBox(height: 16),
-                                const Text(
+                                Text(
                                   'Belum Ada Pengumuman',
                                   style: TextStyle(
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF1E293B),
+                                    color: colorScheme.onSurface,
                                   ),
                                 ),
                                 const SizedBox(height: 6),
-                                const Text(
+                                Text(
                                   'Pengumuman resmi dari tim IT akan ditampilkan di sini.',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 13,
-                                    color: Color(0xFF64748B),
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                                 if (_isStaff) ...[
@@ -1222,15 +1255,16 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                             child: Container(
                               padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: theme.cardColor,
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
-                                  color: const Color(0xFFE2E8F0)
-                                      .withValues(alpha: 0.6),
+                                  color: colorScheme.outline
+                                      .withValues(alpha: isDark ? 1.0 : 0.6),
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.03),
+                                    color: Colors.black
+                                        .withValues(alpha: isDark ? 0.2 : 0.03),
                                     blurRadius: 10,
                                     offset: const Offset(0, 4),
                                   ),
@@ -1245,7 +1279,10 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                                       Container(
                                         padding: const EdgeInsets.all(8),
                                         decoration: BoxDecoration(
-                                          color: item.badgeColor,
+                                          color: isDark
+                                              ? item.badgeTextColor
+                                                  .withValues(alpha: 0.18)
+                                              : item.badgeColor,
                                           shape: BoxShape.circle,
                                         ),
                                         child: Icon(
@@ -1261,7 +1298,10 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                                           vertical: 3,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: item.badgeColor,
+                                          color: isDark
+                                              ? item.badgeTextColor
+                                                  .withValues(alpha: 0.18)
+                                              : item.badgeColor,
                                           borderRadius:
                                               BorderRadius.circular(6),
                                         ),
@@ -1282,33 +1322,35 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                                           vertical: 3,
                                         ),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFF1F5F9),
+                                          color: colorScheme
+                                              .surfaceContainerHighest,
                                           borderRadius:
                                               BorderRadius.circular(6),
                                         ),
                                         child: Text(
                                           item.category,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             fontSize: 10,
                                             fontWeight: FontWeight.w600,
-                                            color: Color(0xFF64748B),
+                                            color: colorScheme.onSurfaceVariant,
                                           ),
                                         ),
                                       ),
                                       const Spacer(),
                                       Row(
                                         children: [
-                                          const Icon(
+                                          Icon(
                                             Icons.calendar_today_outlined,
                                             size: 12,
-                                            color: Color(0xFF94A3B8),
+                                            color: colorScheme.onSurfaceVariant,
                                           ),
                                           const SizedBox(width: 4),
                                           Text(
                                             item.date,
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               fontSize: 11,
-                                              color: Color(0xFF94A3B8),
+                                              color:
+                                                  colorScheme.onSurfaceVariant,
                                             ),
                                           ),
                                         ],
@@ -1335,10 +1377,10 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                                   // Title
                                   Text(
                                     item.title,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 15,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF1E293B),
+                                      color: colorScheme.onSurface,
                                       height: 1.3,
                                     ),
                                   ),
@@ -1347,9 +1389,9 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                                   // Summary
                                   Text(
                                     item.summary,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 13,
-                                      color: Color(0xFF64748B),
+                                      color: colorScheme.onSurfaceVariant,
                                       height: 1.4,
                                     ),
                                     maxLines: 2,

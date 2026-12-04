@@ -166,7 +166,7 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
     return Icons.devices_other;
   }
 
-  Map<String, dynamic> _getStatusConfig(String? rawStatus) {
+  Map<String, dynamic> _getStatusConfig(String? rawStatus, bool isDark) {
     final status = (rawStatus ?? 'AVAILABLE').toUpperCase().trim();
 
     switch (status) {
@@ -176,43 +176,68 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
       case 'SEDANG DIGUNAKAN':
         return {
           'label': 'Sedang Digunakan',
-          'textColor': const Color(0xFF059669),
-          'bgColor': const Color(0xFFECFDF5),
-          'borderColor': const Color(0xFFA7F3D0),
+          'textColor':
+              isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+          'bgColor': isDark
+              ? const Color(0xFF059669).withValues(alpha: 0.15)
+              : const Color(0xFFECFDF5),
+          'borderColor': isDark
+              ? const Color(0xFF059669).withValues(alpha: 0.35)
+              : const Color(0xFFA7F3D0),
         };
       case 'AVAILABLE':
       case 'READY':
       case 'TERSEDIA':
         return {
           'label': 'Tersedia',
-          'textColor': const Color(0xFF2563EB),
-          'bgColor': const Color(0xFFEFF6FF),
-          'borderColor': const Color(0xFFBFDBFE),
+          'textColor':
+              isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB),
+          'bgColor': isDark
+              ? const Color(0xFF2563EB).withValues(alpha: 0.15)
+              : const Color(0xFFEFF6FF),
+          'borderColor': isDark
+              ? const Color(0xFF2563EB).withValues(alpha: 0.35)
+              : const Color(0xFFBFDBFE),
         };
       case 'MAINTENANCE':
       case 'IN_REPAIR':
       case 'PERBAIKAN':
         return {
           'label': 'Dalam Perbaikan',
-          'textColor': const Color(0xFFD97706),
-          'bgColor': const Color(0xFFFFFBEB),
-          'borderColor': const Color(0xFFFDE68A),
+          'textColor':
+              isDark ? const Color(0xFFFBBF24) : const Color(0xFFD97706),
+          'bgColor': isDark
+              ? const Color(0xFFD97706).withValues(alpha: 0.15)
+              : const Color(0xFFFFFBEB),
+          'borderColor': isDark
+              ? const Color(0xFFD97706).withValues(alpha: 0.35)
+              : const Color(0xFFFDE68A),
         };
       case 'RETURNED':
       case 'DECOMMISSIONED':
       case 'BROKEN':
         return {
           'label': 'Non-Aktif',
-          'textColor': const Color(0xFF6B7280),
-          'bgColor': const Color(0xFFF3F4F6),
-          'borderColor': const Color(0xFFE5E7EB),
+          'textColor':
+              isDark ? const Color(0xFF9CA3AF) : const Color(0xFF6B7280),
+          'bgColor': isDark
+              ? const Color(0xFF6B7280).withValues(alpha: 0.15)
+              : const Color(0xFFF3F4F6),
+          'borderColor': isDark
+              ? const Color(0xFF6B7280).withValues(alpha: 0.35)
+              : const Color(0xFFE5E7EB),
         };
       default:
         return {
           'label': status.replaceAll('_', ' '),
-          'textColor': const Color(0xFF059669),
-          'bgColor': const Color(0xFFECFDF5),
-          'borderColor': const Color(0xFFA7F3D0),
+          'textColor':
+              isDark ? const Color(0xFF34D399) : const Color(0xFF059669),
+          'bgColor': isDark
+              ? const Color(0xFF059669).withValues(alpha: 0.15)
+              : const Color(0xFFECFDF5),
+          'borderColor': isDark
+              ? const Color(0xFF059669).withValues(alpha: 0.35)
+              : const Color(0xFFA7F3D0),
         };
     }
   }
@@ -233,14 +258,17 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
       builder: (modalContext) {
         return StatefulBuilder(
           builder: (context, setModalState) {
+            final theme = Theme.of(context);
+            final colorScheme = theme.colorScheme;
+
             return Padding(
               padding: EdgeInsets.only(
                 bottom: MediaQuery.of(context).viewInsets.bottom,
               ),
               child: Container(
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                decoration: BoxDecoration(
+                  color: theme.cardColor,
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
                 ),
                 padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
                 child: SingleChildScrollView(
@@ -255,7 +283,7 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                             width: 44,
                             height: 5,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE2E8F0),
+                              color: colorScheme.outline,
                               borderRadius: BorderRadius.circular(3),
                             ),
                           ),
@@ -276,12 +304,12 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                               ),
                             ),
                             const SizedBox(width: 12),
-                            const Text(
+                            Text(
                               'Tambah Perangkat Baru',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1E293B),
+                                color: colorScheme.onSurface,
                               ),
                             ),
                           ],
@@ -289,28 +317,30 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                         const SizedBox(height: 20),
 
                         // Nama Perangkat
-                        const Text(
+                        Text(
                           'Nama Perangkat *',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF334155),
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: nameController,
+                          style: TextStyle(color: colorScheme.onSurface),
                           decoration: InputDecoration(
                             hintText: 'Misal: Laptop Dell Latitude 5420',
+                            hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
                             filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
+                            fillColor: colorScheme.surfaceContainerHighest,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              borderSide: BorderSide(color: colorScheme.outline),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              borderSide: BorderSide(color: colorScheme.outline),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -334,28 +364,30 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                         const SizedBox(height: 14),
 
                         // Tag Aset
-                        const Text(
+                        Text(
                           'Tag Aset *',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF334155),
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: tagController,
+                          style: TextStyle(color: colorScheme.onSurface),
                           decoration: InputDecoration(
                             hintText: 'Misal: AST-2026-099',
+                            hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
                             filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
+                            fillColor: colorScheme.surfaceContainerHighest,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              borderSide: BorderSide(color: colorScheme.outline),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              borderSide: BorderSide(color: colorScheme.outline),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -379,17 +411,19 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                         const SizedBox(height: 14),
 
                         // Tipe Perangkat Dropdown
-                        const Text(
+                        Text(
                           'Tipe Perangkat *',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF334155),
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 6),
                         DropdownButtonFormField<String>(
                           initialValue: selectedType,
+                          dropdownColor: theme.cardColor,
+                          style: TextStyle(color: colorScheme.onSurface),
                           items: _typeOptions.map((t) {
                             return DropdownMenuItem(
                               value: t,
@@ -412,14 +446,14 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                           },
                           decoration: InputDecoration(
                             filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
+                            fillColor: colorScheme.surfaceContainerHighest,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              borderSide: BorderSide(color: colorScheme.outline),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              borderSide: BorderSide(color: colorScheme.outline),
                             ),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 14,
@@ -430,29 +464,31 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                         const SizedBox(height: 14),
 
                         // Spesifikasi
-                        const Text(
+                        Text(
                           'Spesifikasi',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF334155),
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: specsController,
                           maxLines: 2,
+                          style: TextStyle(color: colorScheme.onSurface),
                           decoration: InputDecoration(
                             hintText: 'Misal: Core i7 11th Gen, 16GB RAM, 512GB SSD',
+                            hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
                             filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
+                            fillColor: colorScheme.surfaceContainerHighest,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              borderSide: BorderSide(color: colorScheme.outline),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              borderSide: BorderSide(color: colorScheme.outline),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -470,29 +506,31 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                         const SizedBox(height: 14),
 
                         // Email Pemegang
-                        const Text(
+                        Text(
                           'Email Pemegang (Karyawan)',
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF334155),
+                            color: colorScheme.onSurface,
                           ),
                         ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: emailController,
                           keyboardType: TextInputType.emailAddress,
+                          style: TextStyle(color: colorScheme.onSurface),
                           decoration: InputDecoration(
                             hintText: 'Misal: budi@perusahaan.com (opsional jika belum ditugaskan)',
+                            hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
                             filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
+                            fillColor: colorScheme.surfaceContainerHighest,
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              borderSide: BorderSide(color: colorScheme.outline),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+                              borderSide: BorderSide(color: colorScheme.outline),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -671,26 +709,28 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final filtered = _filteredAssets;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           'manage_assets_title'.tr(),
-          style: const TextStyle(
-            color: Color(0xFF1E293B),
+          style: TextStyle(
+            color: colorScheme.onSurface,
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),
         ),
         centerTitle: true,
-        backgroundColor: Colors.white,
+        backgroundColor: theme.cardColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
-            color: Color(0xFF1E293B),
+            color: colorScheme.onSurface,
             size: 18,
           ),
           onPressed: () => Navigator.pop(context),
@@ -728,8 +768,11 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
   }
 
   Widget _buildSearchAndFilters() {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Container(
-      color: Colors.white,
+      color: theme.cardColor,
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       child: Column(
         children: [
@@ -737,21 +780,22 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
           Container(
             height: 42,
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F5F9),
+              color: colorScheme.surfaceContainerHighest,
               borderRadius: BorderRadius.circular(10),
             ),
             child: TextField(
+              style: TextStyle(color: colorScheme.onSurface),
               onChanged: (val) {
                 setState(() {
                   _searchQuery = val.trim();
                 });
               },
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Cari perangkat, tag, atau email...',
-                hintStyle: TextStyle(fontSize: 13, color: Color(0xFF94A3B8)),
-                prefixIcon: Icon(Icons.search, size: 20, color: Color(0xFF64748B)),
+                hintStyle: TextStyle(fontSize: 13, color: colorScheme.onSurfaceVariant),
+                prefixIcon: Icon(Icons.search, size: 20, color: colorScheme.onSurfaceVariant),
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 10),
+                contentPadding: const EdgeInsets.symmetric(vertical: 10),
               ),
             ),
           ),
@@ -780,6 +824,7 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
   }
 
   Widget _buildFilterChip(String key, String label) {
+    final colorScheme = Theme.of(context).colorScheme;
     final isSelected = _selectedTypeFilter == key;
     return GestureDetector(
       onTap: () {
@@ -792,7 +837,7 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
         decoration: BoxDecoration(
           color: isSelected
               ? const Color(0xFF48CEA4)
-              : const Color(0xFFF1F5F9),
+              : colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
@@ -800,7 +845,7 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-            color: isSelected ? Colors.white : const Color(0xFF64748B),
+            color: isSelected ? Colors.white : colorScheme.onSurfaceVariant,
           ),
         ),
       ),
@@ -808,6 +853,10 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
   }
 
   Widget _buildBody(List<dynamic> items) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     if (_isLoading) {
       return const Center(
         child: CircularProgressIndicator(
@@ -826,8 +875,10 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
             children: [
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFEE2E2),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFFEF4444).withValues(alpha: 0.15)
+                      : const Color(0xFFFEE2E2),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
@@ -839,19 +890,19 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
               const SizedBox(height: 16),
               Text(
                 'error_occurred'.tr(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 _errorMessage!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF64748B),
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
               const SizedBox(height: 20),
@@ -898,12 +949,12 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
+              Text(
                 'Tidak Ada Aset',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
@@ -912,9 +963,9 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                     ? 'Tidak ada perangkat yang cocok dengan kriteria pencarian.'
                     : 'Belum ada aset terdaftar di sistem. Tekan tombol (+) di bawah untuk menambahkan.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF64748B),
+                  color: colorScheme.onSurfaceVariant,
                   height: 1.4,
                 ),
               ),
@@ -958,6 +1009,10 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
   }
 
   Widget _buildAssetCard(Map<String, dynamic> asset) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+
     final assetName = asset['name'] ??
         asset['assetName'] ??
         asset['deviceName'] ??
@@ -976,17 +1031,17 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
     final rawStatus = asset['status']?.toString();
     final assigneeEmail = _getAssigneeEmail(asset);
 
-    final statusConfig = _getStatusConfig(rawStatus);
+    final statusConfig = _getStatusConfig(rawStatus, isDark);
     final iconData = _getAssetIcon(assetType, assetName.toString());
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardColor,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: colorScheme.outline),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.03),
             blurRadius: 8,
             offset: const Offset(0, 3),
           ),
@@ -1020,10 +1075,10 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                     children: [
                       Text(
                         assetName.toString(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
+                          color: colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -1035,15 +1090,15 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5F9),
+                              color: colorScheme.surfaceContainerHighest,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
                               assetTag.toString(),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF475569),
+                                color: colorScheme.onSurfaceVariant,
                                 letterSpacing: 0.3,
                               ),
                             ),
@@ -1056,15 +1111,19 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFE0F2FE),
+                                color: isDark
+                                    ? const Color(0xFF0284C7).withValues(alpha: 0.2)
+                                    : const Color(0xFFE0F2FE),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
                                 assetType,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
-                                  color: Color(0xFF0369A1),
+                                  color: isDark
+                                      ? const Color(0xFF38BDF8)
+                                      : const Color(0xFF0369A1),
                                 ),
                               ),
                             ),
@@ -1099,16 +1158,16 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
               ],
             ),
             const SizedBox(height: 12),
-            const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            Divider(height: 1, color: theme.dividerColor),
             const SizedBox(height: 10),
 
             // Email Pemegang
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.person_outline,
                   size: 16,
-                  color: Color(0xFF64748B),
+                  color: colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -1116,7 +1175,7 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade600,
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
                 Expanded(
@@ -1128,8 +1187,8 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
                           ? FontWeight.w600
                           : FontWeight.normal,
                       color: assigneeEmail.isNotEmpty
-                          ? const Color(0xFF1E293B)
-                          : const Color(0xFF94A3B8),
+                          ? colorScheme.onSurface
+                          : colorScheme.onSurfaceVariant,
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1142,18 +1201,18 @@ class _ManageAssetsScreenState extends State<ManageAssetsScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.tune,
                     size: 16,
-                    color: Color(0xFF64748B),
+                    color: colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       specs,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF64748B),
+                        color: colorScheme.onSurfaceVariant,
                         height: 1.3,
                       ),
                     ),

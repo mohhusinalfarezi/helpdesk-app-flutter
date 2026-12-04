@@ -18,10 +18,7 @@ class OtpVerificationScreen extends StatefulWidget {
 }
 
 class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
-  static const Color backgroundColor = Color(0xFFF8FAFC);
   static const Color mintGreen = Color(0xFF48CEA4);
-  static const Color navySlate = Color(0xFF1E293B);
-  static const Color greyColor = Color(0xFF94A3B8);
 
   final List<TextEditingController> _otpControllers = List.generate(
     6,
@@ -114,8 +111,11 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -130,7 +130,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 IconButton(
                   padding: EdgeInsets.zero,
                   alignment: Alignment.centerLeft,
-                  icon: const Icon(Icons.arrow_back, color: navySlate),
+                  icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
                   onPressed: () {
                     Navigator.pop(context);
                   },
@@ -138,18 +138,21 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 const SizedBox(height: 32),
 
                 // 2. Header
-                const Text(
+                Text(
                   'Enter Verification Code',
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: navySlate,
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'We have sent a 6-digit code to your selected reset method.',
-                  style: TextStyle(fontSize: 16, color: greyColor),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 48),
 
@@ -165,15 +168,18 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                         textAlign: TextAlign.center,
                         keyboardType: TextInputType.number,
                         maxLength: 1,
+                        style: TextStyle(color: colorScheme.onSurface),
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         decoration: InputDecoration(
                           counterText: "",
                           contentPadding: EdgeInsets.zero,
+                          filled: true,
+                          fillColor: theme.cardColor,
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: BorderSide(color: Colors.grey.shade300),
+                            borderSide: BorderSide(color: colorScheme.outline),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
@@ -200,9 +206,12 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Text(
+                    Text(
                       "Didn't receive the code? ",
-                      style: TextStyle(color: greyColor, fontSize: 14),
+                      style: TextStyle(
+                        color: colorScheme.onSurfaceVariant,
+                        fontSize: 14,
+                      ),
                     ),
                     GestureDetector(
                       onTap: _start == 0
@@ -261,7 +270,9 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                       child: Text(
                         _start > 0 ? "Resend ($_start s)" : "Resend Code",
                         style: TextStyle(
-                          color: _start > 0 ? greyColor : mintGreen,
+                          color: _start > 0
+                              ? colorScheme.onSurfaceVariant
+                              : mintGreen,
                           fontSize: 14,
                           fontWeight: _start == 0
                               ? FontWeight.bold

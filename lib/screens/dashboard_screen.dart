@@ -263,7 +263,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: RefreshIndicator(
         color: const Color(0xFF48CEA4),
         onRefresh: _refreshTickets,
@@ -290,6 +290,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildHeaderAndQuickActions(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return SizedBox(
       height: 310,
       child: Stack(
@@ -297,8 +298,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Container(
             height: 250,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF48CEA4), Color(0xFF38B28B)],
+              gradient: LinearGradient(
+                colors: isDark
+                    ? const [Color(0xFF164A3A), Color(0xFF0F2E25)]
+                    : const [Color(0xFF48CEA4), Color(0xFF38B28B)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
@@ -388,10 +391,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               ),
                             );
                           },
-                          child: const CircleAvatar(
+                          child: CircleAvatar(
                             radius: 20,
-                            backgroundColor: Colors.white,
-                            child: Icon(Icons.person, color: Color(0xFF1E293B)),
+                            backgroundColor: Theme.of(context).cardColor,
+                            child: Icon(
+                              Icons.person,
+                              color: Theme.of(context).colorScheme.onSurface,
+                            ),
                           ),
                         ),
                       ],
@@ -408,8 +414,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(20),
+                border: isDark
+                    ? Border.all(color: const Color(0xFF20302B), width: 1)
+                    : null,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.05),
@@ -481,6 +490,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     bool isActive = false,
     VoidCallback? onTap,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
@@ -491,16 +501,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isActive
-                  ? const Color(0xFF48CEA4).withValues(alpha: 0.1)
-                  : Colors.transparent,
+              color: isDark
+                  ? const Color(0xFF1B2E28)
+                  : (isActive
+                        ? const Color(0xFF48CEA4).withValues(alpha: 0.1)
+                        : Colors.transparent),
               shape: BoxShape.circle,
             ),
             child: Icon(
               icon,
-              color: isActive
-                  ? const Color(0xFF48CEA4)
-                  : const Color(0xFF1E293B),
+              color: isDark
+                  ? const Color(0xFF34D399)
+                  : (isActive
+                        ? const Color(0xFF48CEA4)
+                        : Theme.of(context).colorScheme.onSurface),
               size: 28,
             ),
           ),
@@ -513,7 +527,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             style: TextStyle(
               fontSize: 12,
               fontWeight: isActive ? FontWeight.bold : FontWeight.w600,
-              color: const Color(0xFF1E293B),
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
         ],
@@ -564,10 +578,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           Text(
             'corporate_services'.tr(),
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF1E293B),
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 16),
@@ -682,8 +696,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF141E1B)
+                        : Theme.of(context).cardColor,
                     borderRadius: BorderRadius.circular(16),
+                    border: Theme.of(context).brightness == Brightness.dark
+                        ? Border.all(color: const Color(0xFF20302B), width: 1)
+                        : null,
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.02),
@@ -699,12 +718,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF48CEA4).withValues(alpha: 0.1),
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFF1B2E28)
+                              : const Color(0xFF48CEA4).withValues(alpha: 0.1),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
                           service['icon'],
-                          color: const Color(0xFF48CEA4),
+                          color: Theme.of(context).brightness == Brightness.dark
+                              ? const Color(0xFF34D399)
+                              : const Color(0xFF48CEA4),
                           size: 24,
                         ),
                       ),
@@ -712,10 +735,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Text(
                         service['title'],
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
+                          color: Theme.of(context).colorScheme.onSurface,
                           height: 1.2,
                         ),
                         maxLines: 2,
@@ -760,12 +783,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
             latestResolvedTicket['id']?.toString() ??
             '-';
 
+        final isDark = Theme.of(context).brightness == Brightness.dark;
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -789,7 +813,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF48CEA4).withValues(alpha: 0.1),
+                    color: const Color(0xFF48CEA4).withValues(
+                      alpha: isDark ? 0.2 : 0.1,
+                    ),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
@@ -805,24 +831,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     children: [
                       Text(
                         'ticket_resolved'.tr(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 14,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'ticket_resolved_update'.tr(args: [resolvedId]),
-                        style: const TextStyle(
-                          color: Colors.grey,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                           fontSize: 11,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right, color: Colors.grey),
+                Icon(
+                  Icons.chevron_right,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ],
             ),
           ),
@@ -842,10 +871,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Text(
                 'recent_tickets'.tr(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1E293B),
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               GestureDetector(
@@ -891,7 +920,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).cardColor,
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
@@ -903,11 +932,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ),
                   child: Column(
                     children: [
-                      const Icon(Icons.inbox_outlined, size: 40, color: Colors.grey),
+                      Icon(
+                        Icons.inbox_outlined,
+                        size: 40,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         'no_recent_tickets'.tr(),
-                        style: const TextStyle(color: Colors.grey, fontSize: 13),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -944,22 +980,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
         .trim()
         .toUpperCase();
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     Color statusColor;
     IconData statusIcon;
     switch (status) {
       case 'OPEN':
-        statusColor = const Color(0xFF3B82F6);
+        statusColor =
+            isDark ? const Color(0xFF60A5FA) : const Color(0xFF3B82F6);
         statusIcon = Icons.fiber_new;
         break;
       case 'IN_PROGRESS':
       case 'IN PROGRESS':
-        statusColor = const Color(0xFFF59E0B);
+        statusColor =
+            isDark ? const Color(0xFFFBBF24) : const Color(0xFFF59E0B);
         statusIcon = Icons.autorenew;
         break;
       case 'RESOLVED':
       case 'CLOSED':
       case 'DONE':
-        statusColor = const Color(0xFF48CEA4);
+        statusColor =
+            isDark ? const Color(0xFF34D399) : const Color(0xFF48CEA4);
         statusIcon = Icons.check_circle_outline;
         break;
       default:
@@ -1016,8 +1056,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
+          border: isDark
+              ? Border.all(color: const Color(0xFF20302B), width: 1)
+              : null,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.03),
@@ -1040,7 +1083,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: 0.1),
+                color: statusColor.withValues(alpha: isDark ? 0.2 : 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(statusIcon, color: statusColor, size: 18),
@@ -1052,23 +1095,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 children: [
                   Text(
                     '#$id',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1E293B),
+                      color: Theme.of(context).colorScheme.onSurface,
                       fontSize: 13,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     problem,
-                    style: const TextStyle(color: Colors.grey, fontSize: 11),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 11,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 6),
                   Text(
                     formattedDate,
-                    style: const TextStyle(color: Colors.grey, fontSize: 10),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      fontSize: 10,
+                    ),
                   ),
                 ],
               ),
@@ -1076,8 +1125,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: 0.1),
+                color: statusColor.withValues(alpha: isDark ? 0.15 : 0.1),
                 borderRadius: BorderRadius.circular(20),
+                border: isDark
+                    ? Border.all(
+                        color: statusColor.withValues(alpha: 0.35),
+                        width: 1,
+                      )
+                    : null,
               ),
               child: Text(
                 status,
@@ -1095,13 +1150,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Widget _buildPromoBanner() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         decoration: BoxDecoration(
-          color: const Color(0xFF1E293B),
+          color: isDark ? Theme.of(context).cardColor : const Color(0xFF1E293B),
           borderRadius: BorderRadius.circular(20),
+          border: isDark
+              ? Border.all(color: Theme.of(context).colorScheme.outline)
+              : null,
         ),
         child: Row(
           children: [

@@ -1,12 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
+import 'providers/theme_provider.dart';
 import 'screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+  await ThemeProvider.load();
 
   runApp(
     EasyLocalization(
@@ -23,26 +24,21 @@ class HelpdeskApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Helpdesk App',
-      debugShowCheckedModeBanner: false,
-      localizationsDelegates: context.localizationDelegates,
-      supportedLocales: context.supportedLocales,
-      locale: context.locale,
-      theme: ThemeData(
-        scaffoldBackgroundColor: const Color(
-          0xFFF8FAFC,
-        ), // Background abu-abu terang
-        primaryColor: const Color(0xFF48CEA4), // Mint Green
-        textTheme:
-            GoogleFonts.interTextTheme(), // Font profesional ala korporat
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF48CEA4),
-          primary: const Color(0xFF48CEA4),
-          secondary: const Color(0xFF1E293B), // Navy Slate
-        ),
-      ),
-      home: const SplashScreen(),
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: ThemeProvider.themeMode,
+      builder: (context, mode, _) {
+        return MaterialApp(
+          title: 'Hazel Helpdesk',
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: context.localizationDelegates,
+          supportedLocales: context.supportedLocales,
+          locale: context.locale,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
+          themeMode: mode,
+          home: const SplashScreen(),
+        );
+      },
     );
   }
 }

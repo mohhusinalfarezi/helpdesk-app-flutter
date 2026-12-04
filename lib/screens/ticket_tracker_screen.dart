@@ -26,10 +26,8 @@ class TicketTrackerScreen extends StatefulWidget {
 
 class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
   // ── Warna tema ─────────────────────────────────────────────
-  static const Color backgroundColor = Color(0xFFF8FAFC);
   static const Color mintGreen = Color(0xFF48CEA4);
   static const Color navySlate = Color(0xFF1E293B);
-  static const Color greyText = Color(0xFF94A3B8);
 
   // ── State utama ────────────────────────────────────────────
   bool _isLoading = true;
@@ -264,7 +262,7 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         child: _isLoading
             ? const Center(child: CircularProgressIndicator(color: mintGreen))
@@ -325,9 +323,9 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
           children: [
             GestureDetector(
               onTap: () => Navigator.pop(context),
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_back_ios_new,
-                color: navySlate,
+                color: Theme.of(context).colorScheme.onSurface,
                 size: 20,
               ),
             ),
@@ -337,13 +335,16 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
               children: [
                 Text(
                   _getGreeting(),
-                  style: const TextStyle(color: greyText, fontSize: 12),
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   _userName,
-                  style: const TextStyle(
-                    color: navySlate,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurface,
                     fontSize: 22,
                     fontWeight: FontWeight.bold,
                   ),
@@ -367,11 +368,13 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.notifications_none,
-                  color: navySlate,
+                  color: Theme.of(context).colorScheme.onSurface,
                   size: 20,
                 ),
               ),
@@ -500,7 +503,7 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -520,8 +523,8 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
-                    color: greyText,
+                  style: TextStyle(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                   ),
@@ -533,8 +536,8 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
           const SizedBox(height: 8),
           Text(
             value,
-            style: const TextStyle(
-              color: navySlate,
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface,
               fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
@@ -550,7 +553,7 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
   Widget _buildSearchBar() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
@@ -562,17 +565,31 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
       ),
       child: TextField(
         controller: _searchController,
-        style: const TextStyle(fontSize: 14, color: navySlate),
+        style: TextStyle(
+          fontSize: 14,
+          color: Theme.of(context).colorScheme.onSurface,
+        ),
         decoration: InputDecoration(
           hintText: 'search_ticket_hint'.tr(),
-          hintStyle: const TextStyle(color: greyText, fontSize: 13),
-          prefixIcon: const Icon(Icons.search, color: greyText, size: 20),
+          hintStyle: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            fontSize: 13,
+          ),
+          prefixIcon: Icon(
+            Icons.search,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+            size: 20,
+          ),
           suffixIcon: _searchQuery.isNotEmpty
               ? GestureDetector(
                   onTap: () {
                     _searchController.clear();
                   },
-                  child: const Icon(Icons.close, color: greyText, size: 18),
+                  child: Icon(
+                    Icons.close,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    size: 18,
+                  ),
                 )
               : null,
           border: InputBorder.none,
@@ -594,8 +611,8 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
         // Jumlah hasil
         Text(
           '${processed.length} ${'recent_tickets'.tr()}',
-          style: const TextStyle(
-            color: greyText,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
@@ -605,16 +622,24 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
           height: 34,
           padding: const EdgeInsets.symmetric(horizontal: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).cardColor,
             borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: Colors.grey.withValues(alpha: 0.15)),
+            border: Border.all(color: Theme.of(context).colorScheme.outline),
           ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<SortOption>(
               value: _currentSort,
-              icon: const Icon(Icons.unfold_more, size: 16, color: greyText),
+              dropdownColor: Theme.of(context).cardColor,
+              icon: Icon(
+                Icons.unfold_more,
+                size: 16,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               isDense: true,
-              style: const TextStyle(fontSize: 12, color: navySlate),
+              style: TextStyle(
+                fontSize: 12,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
               items: [
                 DropdownMenuItem(
                   value: SortOption.newest,
@@ -681,12 +706,13 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
   //  FILTER CHIPS  (Horizontal scrollable)
   // ══════════════════════════════════════════════════════════
   Widget _buildFilterChips() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final filters = <Map<String, dynamic>>[
       {
         'key': 'ALL',
         'label': 'filter_all',
         'icon': Icons.all_inclusive,
-        'color': navySlate,
+        'color': Theme.of(context).colorScheme.onSurface,
       },
       {
         'key': 'OPEN',
@@ -734,13 +760,13 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 color: isActive
-                    ? chipColor.withValues(alpha: 0.12)
-                    : Colors.white,
+                    ? chipColor.withValues(alpha: isDark ? 0.2 : 0.12)
+                    : Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: isActive
                       ? chipColor.withValues(alpha: 0.5)
-                      : Colors.grey.withValues(alpha: 0.15),
+                      : Theme.of(context).colorScheme.outline,
                   width: isActive ? 1.5 : 1,
                 ),
               ),
@@ -750,13 +776,17 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
                   Icon(
                     f['icon'] as IconData,
                     size: 14,
-                    color: isActive ? chipColor : greyText,
+                    color: isActive
+                        ? chipColor
+                        : Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: 6),
                   Text(
                     (f['label'] as String).tr(),
                     style: TextStyle(
-                      color: isActive ? chipColor : greyText,
+                      color: isActive
+                          ? chipColor
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
                       fontSize: 12,
                       fontWeight:
                           isActive ? FontWeight.w700 : FontWeight.w500,
@@ -778,8 +808,8 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
       children: [
         Text(
           'recent_tickets'.tr(),
-          style: const TextStyle(
-            color: navySlate,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -809,13 +839,14 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
   //  KONTEN TIKET (termasuk state kosong & error)
   // ══════════════════════════════════════════════════════════
   Widget _buildTicketContent() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     // Error state
     if (_errorMessage.isNotEmpty) {
       return Container(
         width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
@@ -838,16 +869,23 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           children: [
-            const Icon(Icons.inbox_outlined, size: 40, color: Colors.grey),
+            Icon(
+              Icons.inbox_outlined,
+              size: 40,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 8),
             Text(
               'no_tickets_created'.tr(),
-              style: const TextStyle(color: Colors.grey, fontSize: 13),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 13,
+              ),
             ),
           ],
         ),
@@ -861,17 +899,21 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(32),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           children: [
-            const Icon(Icons.search_off, size: 44, color: greyText),
+            Icon(
+              Icons.search_off,
+              size: 44,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(height: 12),
             Text(
               'no_tickets_found'.tr(),
-              style: const TextStyle(
-                color: navySlate,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),
@@ -880,7 +922,10 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
             Text(
               'no_tickets_match'.tr(),
               textAlign: TextAlign.center,
-              style: const TextStyle(color: greyText, fontSize: 12),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                fontSize: 12,
+              ),
             ),
           ],
         ),
@@ -904,25 +949,29 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
         Color sColor;
         Color sBgColor;
         IconData statusIcon;
+        final double pillAlpha = isDark ? 0.15 : 0.1;
         switch (status) {
           case 'OPEN':
-            sColor = const Color(0xFFFF5252);
-            sBgColor = const Color(0xFFFF5252).withValues(alpha: 0.1);
+            sColor =
+                isDark ? const Color(0xFF60A5FA) : const Color(0xFFFF5252);
+            sBgColor = sColor.withValues(alpha: pillAlpha);
             statusIcon = Icons.error_outline;
             break;
           case 'IN_PROGRESS':
-            sColor = const Color(0xFF448AFF);
-            sBgColor = const Color(0xFF448AFF).withValues(alpha: 0.1);
+            sColor =
+                isDark ? const Color(0xFFFBBF24) : const Color(0xFF448AFF);
+            sBgColor = sColor.withValues(alpha: pillAlpha);
             statusIcon = Icons.hourglass_top;
             break;
           case 'CLOSED':
-            sColor = const Color(0xFF78909C);
-            sBgColor = const Color(0xFF78909C).withValues(alpha: 0.1);
+            sColor =
+                isDark ? const Color(0xFF94ABA4) : const Color(0xFF78909C);
+            sBgColor = sColor.withValues(alpha: pillAlpha);
             statusIcon = Icons.lock_outline;
             break;
           default: // RESOLVED / DONE
-            sColor = mintGreen;
-            sBgColor = mintGreen.withValues(alpha: 0.1);
+            sColor = isDark ? const Color(0xFF34D399) : mintGreen;
+            sBgColor = sColor.withValues(alpha: pillAlpha);
             statusIcon = Icons.check_circle_outline;
         }
 
@@ -965,6 +1014,7 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
         ? rawRating.toInt()
         : int.tryParse(rawRating?.toString() ?? '');
     final bool hasReviewed = rating != null && rating > 0;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     // DIBUNGKUS GESTURE DETECTOR AGAR BISA DIKLIK
     return GestureDetector(
@@ -988,9 +1038,9 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
       child: Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.withValues(alpha: 0.1)),
+          border: Border.all(color: Theme.of(context).colorScheme.outline),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.01),
@@ -1015,8 +1065,8 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
                     const SizedBox(width: 8),
                     Text(
                       id,
-                      style: const TextStyle(
-                        color: greyText,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
                       ),
@@ -1031,6 +1081,12 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
                   decoration: BoxDecoration(
                     color: statusBgColor,
                     borderRadius: BorderRadius.circular(12),
+                    border: isDark
+                        ? Border.all(
+                            color: statusColor.withValues(alpha: 0.35),
+                            width: 1,
+                          )
+                        : null,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -1053,37 +1109,54 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
             const SizedBox(height: 16),
             Text(
               title,
-              style: const TextStyle(
-                color: navySlate,
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurface,
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 12.0),
-              child:
-                  Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12.0),
+              child: Divider(
+                height: 1,
+                thickness: 1,
+                color: Theme.of(context).dividerColor,
+              ),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.folder_open, color: greyText, size: 14),
+                    Icon(
+                      Icons.folder_open,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      size: 14,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       category,
-                      style: const TextStyle(color: greyText, fontSize: 12),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
                     ),
                   ],
                 ),
                 Row(
                   children: [
-                    const Icon(Icons.access_time, color: greyText, size: 14),
+                    Icon(
+                      Icons.access_time,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      size: 14,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       time.length > 10 ? time.substring(0, 10) : time,
-                      style: const TextStyle(color: greyText, fontSize: 12),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontSize: 12,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     // Tombol Chat
@@ -1103,7 +1176,7 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
                       child: Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: mintGreen.withValues(alpha: 0.1),
+                          color: mintGreen.withValues(alpha: isDark ? 0.2 : 0.1),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
@@ -1124,9 +1197,15 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
                   margin: const EdgeInsets.only(top: 14),
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFFBEB),
+                    color: isDark
+                        ? const Color(0xFFF59E0B).withValues(alpha: 0.16)
+                        : const Color(0xFFFFFBEB),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFFDE68A)),
+                    border: Border.all(
+                      color: isDark
+                          ? const Color(0xFFF59E0B).withValues(alpha: 0.4)
+                          : const Color(0xFFFDE68A),
+                    ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1146,18 +1225,22 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.check_circle_rounded,
                             size: 14,
-                            color: Color(0xFFD97706),
+                            color: isDark
+                                ? const Color(0xFFFBBF24)
+                                : const Color(0xFFD97706),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             'already_reviewed'.tr(),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFFD97706),
+                              color: isDark
+                                  ? const Color(0xFFFBBF24)
+                                  : const Color(0xFFD97706),
                             ),
                           ),
                         ],
@@ -1178,25 +1261,35 @@ class _TicketTrackerScreenState extends State<TicketTrackerScreen> {
                           onSuccess: _fetchTicketsData,
                         );
                       },
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.star_rounded,
                         size: 18,
-                        color: Color(0xFFD97706),
+                        color: isDark
+                            ? const Color(0xFFFBBF24)
+                            : const Color(0xFFD97706),
                       ),
                       label: Text(
                         'give_feedback'.tr(),
-                        style: const TextStyle(
-                          color: Color(0xFF92400E),
+                        style: TextStyle(
+                          color: isDark
+                              ? const Color(0xFFFBBF24)
+                              : const Color(0xFF92400E),
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
                         elevation: 0,
-                        backgroundColor: const Color(0xFFFEF3C7),
+                        backgroundColor: isDark
+                            ? const Color(0xFFF59E0B).withValues(alpha: 0.2)
+                            : const Color(0xFFFEF3C7),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
-                          side: const BorderSide(color: Color(0xFFFDE68A)),
+                          side: BorderSide(
+                            color: isDark
+                                ? const Color(0xFFF59E0B).withValues(alpha: 0.4)
+                                : const Color(0xFFFDE68A),
+                          ),
                         ),
                         padding: const EdgeInsets.symmetric(
                           vertical: 10,

@@ -22,9 +22,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final TextEditingController _emailController = TextEditingController();
 
   static const Color primaryMintGreen = Color(0xFF48CEA4);
-  static const Color primaryText = Color(0xFF1E293B);
-  static const Color subtext = Color(0xFF94A3B8);
-  static const Color cardInactiveBg = Color(0xFFF1F5F9);
 
   @override
   void dispose() {
@@ -89,8 +86,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -104,12 +104,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: cardInactiveBg,
+                    color: colorScheme.surfaceContainerHighest,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.arrow_back_ios_new,
-                    color: primaryText,
+                    color: colorScheme.onSurface,
                     size: 20,
                   ),
                 ),
@@ -117,18 +117,22 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               const SizedBox(height: 32),
 
               // Header Typography
-              const Text(
+              Text(
                 'Forgot Password',
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: primaryText,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Enter your registered email and select a method to receive your reset code 🔑',
-                style: TextStyle(fontSize: 16, color: subtext, height: 1.5),
+                style: TextStyle(
+                  fontSize: 16,
+                  color: colorScheme.onSurfaceVariant,
+                  height: 1.5,
+                ),
               ),
               const SizedBox(height: 32),
 
@@ -136,15 +140,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               TextField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
+                style: TextStyle(color: colorScheme.onSurface),
                 decoration: InputDecoration(
                   hintText: 'Enter your email address',
-                  hintStyle: const TextStyle(color: subtext),
-                  prefixIcon: const Icon(Icons.email_outlined, color: subtext),
+                  hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
+                  prefixIcon: Icon(
+                    Icons.email_outlined,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                   filled: true,
-                  fillColor: cardInactiveBg,
+                  fillColor: colorScheme.surfaceContainerHighest,
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
-                    borderSide: const BorderSide(color: Colors.transparent),
+                    borderSide: BorderSide(color: colorScheme.outline),
                   ),
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -157,12 +165,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               ),
               const SizedBox(height: 24),
 
-              const Text(
+              Text(
                 'Select Reset Method',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: primaryText,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 16),
@@ -231,15 +239,22 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           context: context,
                           barrierDismissible: false,
                           builder: (BuildContext dialogContext) {
-                            return const AlertDialog(
+                            final dialogTheme = Theme.of(dialogContext);
+                            return AlertDialog(
+                              backgroundColor: dialogTheme.cardColor,
                               content: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  CircularProgressIndicator(
+                                  const CircularProgressIndicator(
                                     color: primaryMintGreen,
                                   ),
-                                  SizedBox(height: 16),
-                                  Text('Connecting to Google...'),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    'Connecting to Google...',
+                                    style: TextStyle(
+                                      color: dialogTheme.colorScheme.onSurface,
+                                    ),
+                                  ),
                                 ],
                               ),
                             );
@@ -311,10 +326,9 @@ class _SelectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     const Color primaryMintGreen = Color(0xFF48CEA4);
-    const Color primaryText = Color(0xFF1E293B);
-    const Color subtext = Color(0xFF94A3B8);
-    const Color cardInactiveBg = Color(0xFFF1F5F9);
     const Color darkGrey = Color(0xFF334155);
 
     return GestureDetector(
@@ -322,11 +336,13 @@ class _SelectionCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white : cardInactiveBg,
+          color: isSelected
+              ? theme.cardColor
+              : colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(16),
           border: isSelected
               ? Border.all(color: primaryMintGreen, width: 1.5)
-              : Border.all(color: Colors.transparent, width: 1.5),
+              : Border.all(color: colorScheme.outline, width: 1.5),
         ),
         child: Row(
           children: [
@@ -348,18 +364,18 @@ class _SelectionCard extends StatelessWidget {
                 children: [
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: primaryText,
+                      color: colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
-                      color: subtext,
+                      color: colorScheme.onSurfaceVariant,
                       height: 1.4,
                     ),
                   ),
@@ -370,7 +386,9 @@ class _SelectionCard extends StatelessWidget {
             // Trailing
             Icon(
               Icons.chevron_right,
-              color: isSelected ? primaryMintGreen : subtext,
+              color: isSelected
+                  ? primaryMintGreen
+                  : colorScheme.onSurfaceVariant,
               size: 24,
             ),
           ],

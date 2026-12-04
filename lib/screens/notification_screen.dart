@@ -16,10 +16,7 @@ class NotificationScreen extends StatefulWidget {
 }
 
 class _NotificationScreenState extends State<NotificationScreen> {
-  static const Color backgroundColor = Color(0xFFF8FAFC);
   static const Color mintGreen = Color(0xFF48CEA4);
-  static const Color navySlate = Color(0xFF1E293B);
-  static const Color greyText = Color(0xFF94A3B8);
 
   bool _isLoading = true;
   String _errorMessage = '';
@@ -205,28 +202,29 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     final unreadCount = _notifications.where((n) {
       return n['isRead'] != true && n['read'] != true;
     }).length;
 
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           'notifications'.tr(),
-          style: const TextStyle(
-            color: navySlate,
+          style: TextStyle(
+            color: theme.colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: theme.cardColor,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new,
-            color: navySlate,
+            color: theme.colorScheme.onSurface,
             size: 18,
           ),
           onPressed: () => Navigator.pop(context),
@@ -252,6 +250,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
   }
 
   Widget _buildBody(int unreadCount) {
+    final theme = Theme.of(context);
     if (_errorMessage.isNotEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -260,7 +259,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: theme.cardColor,
               borderRadius: BorderRadius.circular(16),
             ),
             child: Column(
@@ -301,7 +300,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 36),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: theme.cardColor,
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
@@ -329,8 +328,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 const SizedBox(height: 16),
                 Text(
                   'no_notifications'.tr(),
-                  style: const TextStyle(
-                    color: navySlate,
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurface,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -339,8 +338,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 Text(
                   'no_notifications_desc'.tr(),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: greyText,
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurfaceVariant,
                     fontSize: 13,
                   ),
                 ),
@@ -394,10 +393,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
     required String message,
     required String formattedDate,
   }) {
-    final Color cardBgColor =
-        isRead ? Colors.white : mintGreen.withValues(alpha: 0.08);
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final Color cardBgColor = isRead
+        ? theme.cardColor
+        : mintGreen.withValues(alpha: isDark ? 0.14 : 0.08);
     final Color borderColor = isRead
-        ? Colors.grey.withValues(alpha: 0.12)
+        ? theme.colorScheme.outline
         : mintGreen.withValues(alpha: 0.4);
 
     final bool hasTicketDetail =
@@ -431,7 +433,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   color: isRead
-                      ? Colors.grey.withValues(alpha: 0.1)
+                      ? theme.colorScheme.surfaceContainerHighest
                       : mintGreen.withValues(alpha: 0.18),
                   shape: BoxShape.circle,
                 ),
@@ -439,7 +441,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   isRead
                       ? Icons.notifications_none
                       : Icons.notifications_active,
-                  color: isRead ? greyText : mintGreen,
+                  color: isRead
+                      ? theme.colorScheme.onSurfaceVariant
+                      : mintGreen,
                   size: 20,
                 ),
               ),
@@ -456,7 +460,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           child: Text(
                             title,
                             style: TextStyle(
-                              color: navySlate,
+                              color: theme.colorScheme.onSurface,
                               fontSize: 14,
                               fontWeight:
                                   isRead ? FontWeight.w600 : FontWeight.bold,
@@ -481,8 +485,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                         message,
                         style: TextStyle(
                           color: isRead
-                              ? const Color(0xFF64748B)
-                              : const Color(0xFF334155),
+                              ? theme.colorScheme.onSurfaceVariant
+                              : theme.colorScheme.onSurface,
                           fontSize: 13,
                           height: 1.4,
                           fontWeight:
@@ -497,13 +501,15 @@ class _NotificationScreenState extends State<NotificationScreen> {
                           Icon(
                             Icons.access_time,
                             size: 12,
-                            color: greyText.withValues(alpha: 0.8),
+                            color: theme.colorScheme.onSurfaceVariant
+                                .withValues(alpha: 0.8),
                           ),
                           const SizedBox(width: 4),
                           Text(
                             formattedDate,
                             style: TextStyle(
-                              color: greyText.withValues(alpha: 0.8),
+                              color: theme.colorScheme.onSurfaceVariant
+                                  .withValues(alpha: 0.8),
                               fontSize: 11,
                             ),
                           ),
@@ -514,12 +520,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 ),
               ),
               if (hasTicketDetail)
-                const Padding(
-                  padding: EdgeInsets.only(left: 8.0, top: 4.0),
+                Padding(
+                  padding: const EdgeInsets.only(left: 8.0, top: 4.0),
                   child: Icon(
                     Icons.arrow_forward_ios,
                     size: 14,
-                    color: greyText,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
             ],

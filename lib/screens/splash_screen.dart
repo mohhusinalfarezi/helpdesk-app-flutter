@@ -138,8 +138,9 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFFFFFFF),
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: Center(
           child: Column(
@@ -150,23 +151,23 @@ class _SplashScreenState extends State<SplashScreen> {
               const HazelAnimatedLogo(size: 150),
               const SizedBox(height: 28),
               // Judul Aplikasi
-              const Text(
+              Text(
                 'Hazel Helpdesk',
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
                   letterSpacing: -0.5,
-                  color: Color(0xFF1E293B), // Navy Slate
+                  color: theme.colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
               // Subtitle
-              const Text(
+              Text(
                 'Asisten IT Cerdas',
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w500,
-                  color: Color(0xFF64748B), // Slate Grey
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
               const Spacer(),

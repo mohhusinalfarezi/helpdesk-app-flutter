@@ -8,13 +8,12 @@ class TwoFactorAuthScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const Color backgroundColor = Color(0xFFF8FAFC);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     const Color mintGreen = Color(0xFF48CEA4);
-    const Color navySlate = Color(0xFF1E293B);
-    const Color greyColor = Color(0xFF94A3B8);
 
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
@@ -29,7 +28,7 @@ class TwoFactorAuthScreen extends StatelessWidget {
                 IconButton(
                   padding: EdgeInsets.zero,
                   alignment: Alignment.centerLeft,
-                  icon: const Icon(Icons.arrow_back, color: navySlate),
+                  icon: Icon(Icons.arrow_back, color: colorScheme.onSurface),
                   onPressed: () {
                     Navigator.pop(context);
                   },
@@ -37,18 +36,21 @@ class TwoFactorAuthScreen extends StatelessWidget {
                 const SizedBox(height: 32),
 
                 // 2. Header
-                const Text(
+                Text(
                   '2FA Verification',
                   style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: navySlate,
+                    color: colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   'Enter the 6-digit code from your Authenticator app (e.g., Google Authenticator or Authy).',
-                  style: TextStyle(fontSize: 16, color: greyColor),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
                 ),
                 const SizedBox(height: 48),
 
@@ -63,15 +65,18 @@ class TwoFactorAuthScreen extends StatelessWidget {
                         textAlign: TextAlign.center,
                         keyboardType: TextInputType.number,
                         maxLength: 1,
+                        style: TextStyle(color: colorScheme.onSurface),
                         inputFormatters: [
                           FilteringTextInputFormatter.digitsOnly,
                         ],
                         decoration: InputDecoration(
                           counterText: "",
                           contentPadding: EdgeInsets.zero,
+                          filled: true,
+                          fillColor: theme.cardColor,
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),
-                            borderSide: BorderSide(color: Colors.grey.shade300),
+                            borderSide: BorderSide(color: colorScheme.outline),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(8),

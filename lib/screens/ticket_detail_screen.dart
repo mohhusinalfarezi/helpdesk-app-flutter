@@ -461,25 +461,26 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     }
   }
 
-  Color _getStatusColor() {
+  Color _getStatusColor(bool isDark) {
     switch (_status.toUpperCase()) {
       case 'OPEN':
-        return const Color(0xFF3B82F6);
+        return isDark ? const Color(0xFF60A5FA) : const Color(0xFF3B82F6);
       case 'IN_PROGRESS':
       case 'IN PROGRESS':
-        return const Color(0xFFF59E0B);
+        return isDark ? const Color(0xFFFBBF24) : const Color(0xFFF59E0B);
       case 'RESOLVED':
       case 'CLOSED':
       case 'DONE':
-        return const Color(0xFF48CEA4);
+        return isDark ? const Color(0xFF34D399) : const Color(0xFF48CEA4);
       default:
-        return Colors.grey;
+        return isDark ? const Color(0xFF94ABA4) : Colors.grey;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final statusColor = _getStatusColor();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final statusColor = _getStatusColor(isDark);
     final isResolved = _status.toUpperCase() == 'RESOLVED' ||
         _status.toUpperCase() == 'CLOSED' ||
         _status.toUpperCase() == 'DONE';
@@ -492,12 +493,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     final IconData badgeIcon = hasTechnician
         ? Icons.engineering_outlined
         : Icons.hourglass_empty_rounded;
-    final Color badgeBg = hasTechnician
-        ? const Color(0xFFE6F7F2)
-        : const Color(0xFFFFF4ED);
+    final Color badgeBg = isDark
+        ? Theme.of(context).cardColor
+        : (hasTechnician ? const Color(0xFFE6F7F2) : const Color(0xFFFFF4ED));
     final Color badgeTextColor = hasTechnician
-        ? const Color(0xFF0F766E)
-        : const Color(0xFFC2410C);
+        ? (isDark ? const Color(0xFF48CEA4) : const Color(0xFF0F766E))
+        : (isDark ? const Color(0xFFFB923C) : const Color(0xFFC2410C));
 
     String displayDate = _createdAt.trim();
     if (displayDate.isEmpty || displayDate == 'Tanggal tidak tersedia') {
@@ -507,7 +508,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: Column(
         children: [
           Expanded(
@@ -532,13 +533,15 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                       left: 24,
                       right: 24,
                     ),
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [Color(0xFF48CEA4), Color(0xFF38B28B)],
+                        colors: isDark
+                            ? const [Color(0xFF164A3A), Color(0xFF0F2E25)]
+                            : const [Color(0xFF48CEA4), Color(0xFF38B28B)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      borderRadius: BorderRadius.only(
+                      borderRadius: const BorderRadius.only(
                         bottomLeft: Radius.circular(30),
                         bottomRight: Radius.circular(30),
                       ),
@@ -623,8 +626,18 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                                 vertical: 6,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: isDark
+                                    ? statusColor.withValues(alpha: 0.16)
+                                    : Colors.white,
                                 borderRadius: BorderRadius.circular(20),
+                                border: isDark
+                                    ? Border.all(
+                                        color: statusColor.withValues(
+                                          alpha: 0.4,
+                                        ),
+                                        width: 1,
+                                      )
+                                    : null,
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -705,7 +718,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).cardColor,
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
@@ -720,10 +733,10 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                       children: [
                         Text(
                           'issue_description'.tr(),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: Colors.grey,
+                            color: Theme.of(context).colorScheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -734,31 +747,35 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                           style: TextStyle(
                             fontSize: 15,
                             color: _problem.trim().isEmpty && _isRefreshing
-                                ? const Color(0xFF94A3B8)
-                                : const Color(0xFF1E293B),
+                                ? Theme.of(context).colorScheme.onSurfaceVariant
+                                : Theme.of(context).colorScheme.onSurface,
                             fontStyle: _problem.trim().isEmpty && _isRefreshing
                                 ? FontStyle.italic
                                 : FontStyle.normal,
                             height: 1.5,
                           ),
                         ),
-                        const Padding(
-                          padding: EdgeInsets.symmetric(vertical: 16.0),
-                          child: Divider(color: Color(0xFFF1F5F9)),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16.0),
+                          child: Divider(color: Theme.of(context).dividerColor),
                         ),
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.calendar_today_outlined,
                               size: 16,
-                              color: Colors.grey,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                             ),
                             const SizedBox(width: 8),
                             Text(
                               displayDate,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: Colors.grey,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
                               ),
                             ),
                           ],
@@ -776,7 +793,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 child: Container(
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).cardColor,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
@@ -791,10 +808,10 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                     children: [
                       Text(
                         'ticket_progress'.tr(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1E293B),
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: 24),
@@ -835,7 +852,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                     margin: const EdgeInsets.only(top: 24),
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).cardColor,
                       borderRadius: BorderRadius.circular(20),
                       boxShadow: [
                         BoxShadow(
@@ -863,10 +880,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                                       const SizedBox(width: 8),
                                       Text(
                                         'already_reviewed'.tr(),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold,
-                                          color: Color(0xFF1E293B),
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
                                         ),
                                       ),
                                     ],
@@ -891,17 +910,23 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                                   width: double.infinity,
                                   padding: const EdgeInsets.all(14),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF8FAFC),
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .surfaceContainerHighest,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
-                                      color: const Color(0xFFE2E8F0),
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .outline,
                                     ),
                                   ),
                                   child: Text(
                                     '"$_feedback"',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontStyle: FontStyle.italic,
-                                      color: Color(0xFF475569),
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurfaceVariant,
                                       fontSize: 13,
                                       height: 1.4,
                                     ),
@@ -915,18 +940,20 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                             children: [
                               Text(
                                 'rating_title'.tr(),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1E293B),
+                                  color: Theme.of(context).colorScheme.onSurface,
                                 ),
                               ),
                               const SizedBox(height: 6),
                               Text(
                                 'rating_subtitle'.tr(),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
-                                  color: Color(0xFF64748B),
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
                                 ),
                               ),
                               const SizedBox(height: 16),
@@ -944,26 +971,36 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                                       onSuccess: _fetchTicketDetails,
                                     );
                                   },
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.star_rounded,
                                     size: 20,
-                                    color: Color(0xFFD97706),
+                                    color: isDark
+                                        ? const Color(0xFFFBBF24)
+                                        : const Color(0xFFD97706),
                                   ),
                                   label: Text(
                                     'give_feedback'.tr(),
-                                    style: const TextStyle(
-                                      color: Color(0xFF92400E),
+                                    style: TextStyle(
+                                      color: isDark
+                                          ? const Color(0xFFFBBF24)
+                                          : const Color(0xFF92400E),
                                       fontWeight: FontWeight.bold,
                                       fontSize: 14,
                                     ),
                                   ),
                                   style: ElevatedButton.styleFrom(
                                     elevation: 0,
-                                    backgroundColor: const Color(0xFFFEF3C7),
+                                    backgroundColor: isDark
+                                        ? const Color(0xFFF59E0B)
+                                            .withValues(alpha: 0.2)
+                                        : const Color(0xFFFEF3C7),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
-                                      side: const BorderSide(
-                                        color: Color(0xFFFDE68A),
+                                      side: BorderSide(
+                                        color: isDark
+                                            ? const Color(0xFFF59E0B)
+                                                .withValues(alpha: 0.4)
+                                            : const Color(0xFFFDE68A),
                                       ),
                                     ),
                                     padding: const EdgeInsets.symmetric(
@@ -992,13 +1029,14 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
   }
 
   Widget _buildDiscussionSection() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24.0),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
@@ -1014,20 +1052,20 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.forum_outlined,
                       size: 18,
                       color: Color(0xFF48CEA4),
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
                       'Diskusi & Balasan Teknisi',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1E293B),
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ],
@@ -1035,12 +1073,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 InkWell(
                   onTap: _isLoadingMessages ? null : _fetchMessages,
                   borderRadius: BorderRadius.circular(20),
-                  child: const Padding(
-                    padding: EdgeInsets.all(4.0),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4.0),
                     child: Icon(
                       Icons.refresh_rounded,
                       size: 18,
-                      color: Color(0xFF64748B),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ),
@@ -1066,18 +1104,26 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEF2F2),
+                  color: isDark
+                      ? const Color(0xFFEF4444).withValues(alpha: 0.15)
+                      : const Color(0xFFFEF2F2),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFFECACA)),
+                  border: Border.all(
+                    color: isDark
+                        ? const Color(0xFFEF4444).withValues(alpha: 0.4)
+                        : const Color(0xFFFECACA),
+                  ),
                 ),
                 child: Column(
                   children: [
                     Text(
                       _messagesError,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFFB91C1C),
+                        color: isDark
+                            ? const Color(0xFFFCA5A5)
+                            : const Color(0xFFB91C1C),
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -1100,33 +1146,35 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                   horizontal: 16,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(
+                    color: Theme.of(context).colorScheme.outline,
+                  ),
                 ),
-                child: const Column(
+                child: Column(
                   children: [
                     Icon(
                       Icons.chat_bubble_outline_rounded,
                       size: 32,
-                      color: Color(0xFF94A3B8),
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
-                    SizedBox(height: 8),
+                    const SizedBox(height: 8),
                     Text(
                       'Belum ada diskusi pada tiket ini.',
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF475569),
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
                       'Kirim pesan di bawah untuk berkomunikasi dengan teknisi.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF94A3B8),
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -1149,6 +1197,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
   }
 
   Widget _buildChatBubble(Map<String, dynamic> msg) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final bool isTechnician = _isTechnicianMessage(msg);
     final String senderName =
         (msg['senderName']?.toString().trim().isNotEmpty ?? false)
@@ -1167,8 +1216,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             color: isTechnician
-                ? const Color(0xFFE6F7F2)
-                : const Color(0xFF1E293B),
+                ? (isDark
+                    ? const Color(0xFF48CEA4).withValues(alpha: 0.16)
+                    : const Color(0xFFE6F7F2))
+                : (isDark
+                    ? const Color(0xFF2A2A2A)
+                    : const Color(0xFF1E293B)),
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(16),
               topRight: const Radius.circular(16),
@@ -1190,10 +1243,12 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (isTechnician) ...[
-                    const Icon(
+                    Icon(
                       Icons.engineering_outlined,
                       size: 13,
-                      color: Color(0xFF0F766E),
+                      color: isDark
+                          ? const Color(0xFF48CEA4)
+                          : const Color(0xFF0F766E),
                     ),
                     const SizedBox(width: 4),
                   ],
@@ -1206,7 +1261,9 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: isTechnician
-                            ? const Color(0xFF0F766E)
+                            ? (isDark
+                                ? const Color(0xFF48CEA4)
+                                : const Color(0xFF0F766E))
                             : const Color(0xFF48CEA4),
                       ),
                     ),
@@ -1219,7 +1276,9 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 style: TextStyle(
                   fontSize: 13.5,
                   height: 1.4,
-                  color: isTechnician ? const Color(0xFF1E293B) : Colors.white,
+                  color: isTechnician
+                      ? Theme.of(context).colorScheme.onSurface
+                      : Colors.white,
                 ),
               ),
               if (timeStr.isNotEmpty) ...[
@@ -1229,7 +1288,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                   style: TextStyle(
                     fontSize: 10,
                     color: isTechnician
-                        ? const Color(0xFF0F766E).withValues(alpha: 0.7)
+                        ? Theme.of(context).colorScheme.onSurfaceVariant
                         : Colors.white.withValues(alpha: 0.7),
                   ),
                 ),
@@ -1250,9 +1309,9 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
         bottom: MediaQuery.of(context).padding.bottom + 10,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(
-          top: BorderSide(color: Color(0xFFE2E8F0)),
+        color: Theme.of(context).cardColor,
+        border: Border(
+          top: BorderSide(color: Theme.of(context).colorScheme.outline),
         ),
         boxShadow: [
           BoxShadow(
@@ -1267,7 +1326,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
           Expanded(
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(24),
               ),
               child: TextField(
@@ -1275,18 +1334,18 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 textCapitalization: TextCapitalization.sentences,
                 minLines: 1,
                 maxLines: 4,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF1E293B),
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   hintText: 'Tulis balasan atau pesan...',
                   hintStyle: TextStyle(
-                    color: Color(0xFF94A3B8),
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     fontSize: 14,
                   ),
                   border: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(
+                  contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 10,
                   ),
@@ -1333,21 +1392,21 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
         top: 12,
         bottom: MediaQuery.of(context).padding.bottom + 12,
       ),
-      decoration: const BoxDecoration(
-        color: Color(0xFFF1F5F9),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
         border: Border(
-          top: BorderSide(color: Color(0xFFE2E8F0)),
+          top: BorderSide(color: Theme.of(context).colorScheme.outline),
         ),
       ),
-      child: const Row(
+      child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Icon(
             Icons.lock_outline_rounded,
             size: 16,
-            color: Color(0xFF64748B),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           Flexible(
             child: Text(
               'Masalah telah diselesaikan. Sesi chat ditutup.',
@@ -1355,7 +1414,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF475569),
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ),
@@ -1381,14 +1440,17 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
               decoration: BoxDecoration(
                 color: isActive
                     ? const Color(0xFF48CEA4)
-                    : Colors.grey.shade100,
+                    : Theme.of(context).colorScheme.surfaceContainerHighest,
                 shape: BoxShape.circle,
                 border: isActive
                     ? Border.all(
                         color: const Color(0xFF48CEA4).withValues(alpha: 0.3),
                         width: 4,
                       )
-                    : Border.all(color: Colors.grey.shade300, width: 2),
+                    : Border.all(
+                        color: Theme.of(context).colorScheme.outline,
+                        width: 2,
+                      ),
               ),
               child: isActive
                   ? const Icon(Icons.check, size: 14, color: Colors.white)
@@ -1400,7 +1462,7 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                 height: 45,
                 color: isActive
                     ? const Color(0xFF48CEA4)
-                    : Colors.grey.shade200,
+                    : Theme.of(context).colorScheme.outline,
               ),
           ],
         ),
@@ -1417,8 +1479,11 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: isActive
-                        ? const Color(0xFF1E293B)
-                        : Colors.grey.shade400,
+                        ? Theme.of(context).colorScheme.onSurface
+                        : Theme.of(context)
+                            .colorScheme
+                            .onSurfaceVariant
+                            .withValues(alpha: 0.6),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1427,8 +1492,11 @@ class _TicketDetailScreenState extends State<TicketDetailScreen> {
                   style: TextStyle(
                     fontSize: 12,
                     color: isActive
-                        ? Colors.grey.shade600
-                        : Colors.grey.shade400,
+                        ? Theme.of(context).colorScheme.onSurfaceVariant
+                        : Theme.of(context)
+                            .colorScheme
+                            .onSurfaceVariant
+                            .withValues(alpha: 0.5),
                   ),
                 ),
               ],

@@ -14,10 +14,7 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   // Palet Warna
-  static const Color backgroundColor = Color(0xFFF8FAFC);
   static const Color mintGreen = Color(0xFF48CEA4);
-  static const Color navySlate = Color(0xFF1E293B);
-  static const Color greyText = Color(0xFF94A3B8);
   static const Color errorRed = Color(0xFFFF5252);
 
   // Controller untuk membaca inputan teks
@@ -63,8 +60,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -74,23 +74,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
               // 1. Tombol Back
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: const Icon(Icons.arrow_back, color: navySlate),
+                child: Icon(Icons.arrow_back, color: colorScheme.onSurface),
               ),
               const SizedBox(height: 32),
 
               // 2. Header
-              const Text(
+              Text(
                 'Register Account',
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: navySlate,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Request access to Corporate IT Support.',
-                style: TextStyle(fontSize: 14, color: greyText),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 40),
 
@@ -242,9 +245,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     'Already have an account? ',
-                    style: TextStyle(color: greyText),
+                    style: TextStyle(color: colorScheme.onSurfaceVariant),
                   ),
                   GestureDetector(
                     onTap: () => Navigator.pop(context), // Kembali ke Login
@@ -272,17 +275,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
     required IconData icon,
     required TextEditingController controller,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return TextField(
       controller: controller,
+      style: TextStyle(color: colorScheme.onSurface),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: greyText),
-        prefixIcon: Icon(icon, color: greyText),
+        hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
+        prefixIcon: Icon(icon, color: colorScheme.onSurfaceVariant),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: theme.cardColor,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
+          borderSide: BorderSide(color: colorScheme.outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -298,27 +305,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
     required bool isObscured,
     required VoidCallback onToggleVisibility,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return TextField(
       controller: controller,
       obscureText: isObscured,
+      style: TextStyle(color: colorScheme.onSurface),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: greyText),
-        prefixIcon: const Icon(Icons.lock_outline, color: greyText),
+        hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
+        prefixIcon: Icon(
+          Icons.lock_outline,
+          color: colorScheme.onSurfaceVariant,
+        ),
         suffixIcon: IconButton(
           icon: Icon(
             isObscured
                 ? Icons.visibility_outlined
                 : Icons.visibility_off_outlined,
-            color: greyText,
+            color: colorScheme.onSurfaceVariant,
           ),
           onPressed: onToggleVisibility,
         ),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: theme.cardColor,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
+          borderSide: BorderSide(color: colorScheme.outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -329,28 +343,35 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Widget _buildConfirmPasswordField() {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextField(
           controller: _confirmPasswordController,
           obscureText: _obscureConfirmPassword,
-          style: TextStyle(color: _isMismatch ? errorRed : navySlate),
+          style: TextStyle(
+            color: _isMismatch ? errorRed : colorScheme.onSurface,
+          ),
           decoration: InputDecoration(
             hintText: 'Confirm Password',
             hintStyle: TextStyle(
-              color: _isMismatch ? errorRed.withValues(alpha: 0.6) : greyText,
+              color: _isMismatch
+                  ? errorRed.withValues(alpha: 0.6)
+                  : colorScheme.onSurfaceVariant,
             ),
             prefixIcon: Icon(
               Icons.lock_outline,
-              color: _isMismatch ? errorRed : greyText,
+              color: _isMismatch ? errorRed : colorScheme.onSurfaceVariant,
             ),
             suffixIcon: IconButton(
               icon: Icon(
                 _obscureConfirmPassword
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
-                color: _isMismatch ? errorRed : greyText,
+                color: _isMismatch ? errorRed : colorScheme.onSurfaceVariant,
               ),
               onPressed: () {
                 setState(() {
@@ -360,14 +381,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
             filled: true,
             fillColor: _isMismatch
-                ? errorRed.withValues(alpha: 0.05)
-                : Colors.white,
+                ? errorRed.withValues(alpha: 0.08)
+                : theme.cardColor,
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(
-                color: _isMismatch
-                    ? errorRed
-                    : Colors.grey.withValues(alpha: 0.3),
+                color: _isMismatch ? errorRed : colorScheme.outline,
               ),
             ),
             focusedBorder: OutlineInputBorder(

@@ -19,11 +19,7 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   // Color Palette
-  static const Color backgroundColor = Color(0xFFF8FAFC);
   static const Color mintGreen = Color(0xFF48CEA4);
-  static const Color navySlate = Color(0xFF1E293B);
-  static const Color greyText = Color(0xFF94A3B8); // Slate 400
-  static const Color inputBgColor = Color(0xFFF1F5F9);
 
   final TextEditingController _messageController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -380,22 +376,24 @@ class _ChatScreenState extends State<ChatScreen> {
     showDialog(
       context: context,
       builder: (BuildContext dialogContext) {
+        final theme = Theme.of(dialogContext);
         return AlertDialog(
+          backgroundColor: theme.cardColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          title: const Text(
+          title: Text(
             "Mulai Obrolan Baru?",
             style: TextStyle(
-              color: navySlate,
+              color: theme.colorScheme.onSurface,
               fontWeight: FontWeight.bold,
               fontSize: 18,
             ),
           ),
-          content: const Text(
+          content: Text(
             "Riwayat percakapan saat ini akan dihapus dan sesi baru akan dimulai.",
             style: TextStyle(
-              color: Color(0xFF475569),
+              color: theme.colorScheme.onSurfaceVariant,
               fontSize: 14,
               height: 1.4,
             ),
@@ -405,10 +403,10 @@ class _ChatScreenState extends State<ChatScreen> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext),
-              child: const Text(
+              child: Text(
                 "Batal",
                 style: TextStyle(
-                  color: greyText,
+                  color: theme.colorScheme.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -464,26 +462,27 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: theme.cardColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: navySlate),
+          icon: Icon(Icons.arrow_back, color: theme.colorScheme.onSurface),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           "Helpdesk AI - Hazel",
           style: TextStyle(
-            color: navySlate,
+            color: theme.colorScheme.onSurface,
             fontWeight: FontWeight.bold,
             fontSize: 18,
           ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.restart_alt, color: navySlate),
+            icon: Icon(Icons.restart_alt, color: theme.colorScheme.onSurface),
             tooltip: "Mulai Obrolan Baru",
             onPressed: _showResetChatDialog,
           ),
@@ -522,6 +521,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _buildMessageBubble(Map<String, dynamic> message, int index) {
     final bool isUser = message['isUser'] ?? false;
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 24.0),
@@ -549,7 +550,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isUser ? mintGreen : Colors.white,
+                    color: isUser ? mintGreen : theme.cardColor,
                     borderRadius: BorderRadius.only(
                       topLeft: const Radius.circular(16),
                       topRight: const Radius.circular(16),
@@ -596,18 +597,18 @@ class _ChatScreenState extends State<ChatScreen> {
                                 data: message['text'].toString(),
                                 selectable: true,
                                 styleSheet: MarkdownStyleSheet(
-                                  p: const TextStyle(
-                                    color: navySlate,
+                                  p: TextStyle(
+                                    color: theme.colorScheme.onSurface,
                                     fontSize: 14.5,
                                     height: 1.5,
                                   ),
-                                  strong: const TextStyle(
-                                    color: navySlate,
+                                  strong: TextStyle(
+                                    color: theme.colorScheme.onSurface,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 14.5,
                                   ),
-                                  em: const TextStyle(
-                                    color: navySlate,
+                                  em: TextStyle(
+                                    color: theme.colorScheme.onSurface,
                                     fontStyle: FontStyle.italic,
                                     fontSize: 14.5,
                                   ),
@@ -617,35 +618,38 @@ class _ChatScreenState extends State<ChatScreen> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                   code: TextStyle(
-                                    color: const Color(0xFF0F766E),
+                                    color: isDark
+                                        ? const Color(0xFF5EEAD4)
+                                        : const Color(0xFF0F766E),
                                     backgroundColor:
                                         mintGreen.withValues(alpha: 0.12),
                                     fontSize: 13,
                                     fontFamily: 'monospace',
                                   ),
                                   codeblockDecoration: BoxDecoration(
-                                    color: const Color(0xFFF1F5F9),
+                                    color: theme
+                                        .colorScheme.surfaceContainerHighest,
                                     borderRadius: BorderRadius.circular(8),
                                     border: Border.all(
-                                      color: Colors.grey.withValues(alpha: 0.2),
+                                      color: theme.colorScheme.outline,
                                     ),
                                   ),
-                                  blockquote: const TextStyle(
-                                    color: greyText,
+                                  blockquote: TextStyle(
+                                    color: theme.colorScheme.onSurfaceVariant,
                                     fontStyle: FontStyle.italic,
                                   ),
-                                  h1: const TextStyle(
-                                    color: navySlate,
+                                  h1: TextStyle(
+                                    color: theme.colorScheme.onSurface,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 18,
                                   ),
-                                  h2: const TextStyle(
-                                    color: navySlate,
+                                  h2: TextStyle(
+                                    color: theme.colorScheme.onSurface,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 16,
                                   ),
-                                  h3: const TextStyle(
-                                    color: navySlate,
+                                  h3: TextStyle(
+                                    color: theme.colorScheme.onSurface,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 15,
                                   ),
@@ -659,7 +663,10 @@ class _ChatScreenState extends State<ChatScreen> {
                 const SizedBox(height: 6),
                 Text(
                   message['time'],
-                  style: const TextStyle(color: greyText, fontSize: 11),
+                  style: TextStyle(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontSize: 11,
+                  ),
                 ),
               ],
             ),
@@ -667,10 +674,11 @@ class _ChatScreenState extends State<ChatScreen> {
 
           if (isUser) ...[
             const SizedBox(width: 8),
-            const CircleAvatar(
+            CircleAvatar(
               radius: 16,
-              backgroundColor: navySlate,
-              child: Text(
+              backgroundColor:
+                  isDark ? const Color(0xFF334155) : const Color(0xFF1E293B),
+              child: const Text(
                 "MH",
                 style: TextStyle(
                   color: Colors.white,
@@ -687,6 +695,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
   // ── Kartu Aksi Cepat Eskalasi ke Teknisi ────────────────────
   Widget _buildEscalationCard(Map<String, dynamic> message, int index) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final accentTeal = isDark ? mintGreen : const Color(0xFF0F766E);
     final String category =
         message['suggestedCategory']?.toString().trim() ?? 'IT Support';
     final String summary =
@@ -699,7 +710,7 @@ class _ChatScreenState extends State<ChatScreen> {
       margin: const EdgeInsets.only(top: 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0FDF9),
+        color: isDark ? const Color(0xFF132A24) : const Color(0xFFF0FDF9),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: mintGreen.withValues(alpha: 0.35),
@@ -726,18 +737,18 @@ class _ChatScreenState extends State<ChatScreen> {
                   color: mintGreen.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.support_agent,
-                  color: Color(0xFF0F766E),
+                  color: accentTeal,
                   size: 18,
                 ),
               ),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Eskalasi ke Teknisi?',
                   style: TextStyle(
-                    color: navySlate,
+                    color: theme.colorScheme.onSurface,
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
                   ),
@@ -748,7 +759,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: theme.cardColor,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: mintGreen.withValues(alpha: 0.5),
@@ -756,8 +767,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                   child: Text(
                     category,
-                    style: const TextStyle(
-                      color: Color(0xFF0F766E),
+                    style: TextStyle(
+                      color: accentTeal,
                       fontSize: 10,
                       fontWeight: FontWeight.w700,
                     ),
@@ -770,8 +781,8 @@ class _ChatScreenState extends State<ChatScreen> {
             const SizedBox(height: 10),
             Text(
               summary,
-              style: const TextStyle(
-                color: Color(0xFF334155),
+              style: TextStyle(
+                color: theme.colorScheme.onSurfaceVariant,
                 fontSize: 12.5,
                 height: 1.4,
               ),
@@ -805,7 +816,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: theme.cardColor,
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(
                     color: mintGreen.withValues(alpha: 0.6),
@@ -821,18 +832,18 @@ class _ChatScreenState extends State<ChatScreen> {
                         ticketId != null && ticketId.isNotEmpty
                             ? 'Tiket #$ticketId Berhasil Dibuat (Lihat Detail)'
                             : 'Tiket Berhasil Dibuat',
-                        style: const TextStyle(
-                          color: Color(0xFF0F766E),
+                        style: TextStyle(
+                          color: accentTeal,
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),
                     if (ticketId != null)
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward_ios,
                         size: 12,
-                        color: Color(0xFF0F766E),
+                        color: accentTeal,
                       ),
                   ],
                 ),
@@ -882,6 +893,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _buildTypingIndicator() {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 24.0),
       child: Row(
@@ -897,7 +909,7 @@ class _ChatScreenState extends State<ChatScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: theme.cardColor,
               borderRadius: const BorderRadius.only(
                 topLeft: Radius.circular(16),
                 topRight: Radius.circular(16),
@@ -930,10 +942,11 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _buildInputArea() {
+    final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: theme.cardColor,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -988,7 +1001,10 @@ class _ChatScreenState extends State<ChatScreen> {
             Row(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.add_photo_alternate, color: navySlate),
+                  icon: Icon(
+                    Icons.add_photo_alternate,
+                    color: theme.colorScheme.onSurface,
+                  ),
                   onPressed: _isLoading ? null : _pickImage,
                 ),
                 const SizedBox(width: 4),
@@ -996,14 +1012,21 @@ class _ChatScreenState extends State<ChatScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: inputBgColor,
+                      color: theme.colorScheme.surfaceContainerHighest,
                       borderRadius: BorderRadius.circular(30),
                     ),
                     child: TextField(
                       controller: _messageController,
-                      decoration: const InputDecoration(
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurface,
+                        fontSize: 14,
+                      ),
+                      decoration: InputDecoration(
                         hintText: "Type a message or issue...",
-                        hintStyle: TextStyle(color: greyText, fontSize: 14),
+                        hintStyle: TextStyle(
+                          color: theme.colorScheme.onSurfaceVariant,
+                          fontSize: 14,
+                        ),
                         border: InputBorder.none,
                       ),
                       maxLines: null,
@@ -1101,10 +1124,10 @@ class _TypingDotsIndicatorState extends State<_TypingDotsIndicator>
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Text(
+        Text(
           "Hazel sedang mengetik",
           style: TextStyle(
-            color: Color(0xFF64748B),
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
             fontSize: 13,
             fontWeight: FontWeight.w500,
           ),

@@ -21,24 +21,26 @@ class FaqScreen extends StatelessWidget {
       },
     ];
 
+    final theme = Theme.of(context);
+
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(
           'faq_title'.tr(),
-          style: const TextStyle(
-            color: Color(0xFF1E293B),
+          style: TextStyle(
+            color: theme.colorScheme.onSurface,
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: theme.cardColor,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios,
-            color: Color(0xFF1E293B),
+            color: theme.colorScheme.onSurface,
             size: 18,
           ),
           onPressed: () => Navigator.pop(context),
@@ -52,7 +54,7 @@ class FaqScreen extends StatelessWidget {
           final item = faqItems[index];
           return Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: theme.cardColor,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -63,7 +65,7 @@ class FaqScreen extends StatelessWidget {
               ],
             ),
             child: Theme(
-              data: Theme.of(context).copyWith(
+              data: theme.copyWith(
                 dividerColor: Colors.transparent,
               ),
               child: ExpansionTile(
@@ -85,22 +87,22 @@ class FaqScreen extends StatelessWidget {
                 ),
                 title: Text(
                   item['q']!.tr(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF1E293B),
+                    color: theme.colorScheme.onSurface,
                   ),
                 ),
                 iconColor: const Color(0xFF48CEA4),
-                collapsedIconColor: const Color(0xFF64748B),
+                collapsedIconColor: theme.colorScheme.onSurfaceVariant,
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                     child: Text(
                       item['a']!.tr(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF64748B),
+                        color: theme.colorScheme.onSurfaceVariant,
                         height: 1.5,
                       ),
                     ),

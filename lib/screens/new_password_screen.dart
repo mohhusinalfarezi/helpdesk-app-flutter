@@ -16,10 +16,7 @@ class NewPasswordScreen extends StatefulWidget {
 }
 
 class _NewPasswordScreenState extends State<NewPasswordScreen> {
-  static const Color backgroundColor = Color(0xFFF8FAFC);
   static const Color mintGreen = Color(0xFF48CEA4);
-  static const Color navySlate = Color(0xFF1E293B);
-  static const Color greyText = Color(0xFF94A3B8);
   static const Color errorRed = Color(0xFFFF5252);
 
   final TextEditingController _passwordController = TextEditingController();
@@ -59,9 +56,12 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (BuildContext context) {
+      builder: (BuildContext dialogContext) {
+        final theme = Theme.of(dialogContext);
+        final colorScheme = theme.colorScheme;
+
         return AlertDialog(
-          backgroundColor: Colors.white,
+          backgroundColor: theme.cardColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
@@ -70,20 +70,23 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
             children: [
               const Icon(Icons.check_circle, color: mintGreen, size: 80),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'Password Reset Successful',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: navySlate,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'You can now log in with your new password.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14, color: greyText),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 32),
               SizedBox(
@@ -91,7 +94,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                 child: ElevatedButton(
                   onPressed: () {
                     Navigator.pushAndRemoveUntil(
-                      context,
+                      dialogContext,
                       MaterialPageRoute(
                         builder: (context) => const LoginScreen(),
                       ),
@@ -125,8 +128,11 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: backgroundColor,
+      backgroundColor: theme.scaffoldBackgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24.0),
@@ -136,23 +142,26 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
               // 1. Top Bar: Back button
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: const Icon(Icons.arrow_back, color: navySlate),
+                child: Icon(Icons.arrow_back, color: colorScheme.onSurface),
               ),
               const SizedBox(height: 32),
 
               // 2. Header
-              const Text(
+              Text(
                 'Create New Password',
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: navySlate,
+                  color: colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Your new password must be different from previous used passwords.',
-                style: TextStyle(fontSize: 14, color: greyText),
+                style: TextStyle(
+                  fontSize: 14,
+                  color: colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 40),
 
@@ -266,27 +275,34 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
     required bool isObscured,
     required VoidCallback onToggleVisibility,
   }) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return TextField(
       controller: controller,
       obscureText: isObscured,
+      style: TextStyle(color: colorScheme.onSurface),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(color: greyText),
-        prefixIcon: const Icon(Icons.lock_outline, color: greyText),
+        hintStyle: TextStyle(color: colorScheme.onSurfaceVariant),
+        prefixIcon: Icon(
+          Icons.lock_outline,
+          color: colorScheme.onSurfaceVariant,
+        ),
         suffixIcon: IconButton(
           icon: Icon(
             isObscured
                 ? Icons.visibility_outlined
                 : Icons.visibility_off_outlined,
-            color: greyText,
+            color: colorScheme.onSurfaceVariant,
           ),
           onPressed: onToggleVisibility,
         ),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: theme.cardColor,
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey.withValues(alpha: 0.3)),
+          borderSide: BorderSide(color: colorScheme.outline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -297,28 +313,35 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
   }
 
   Widget _buildConfirmPasswordField() {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextField(
           controller: _confirmPasswordController,
           obscureText: _obscureConfirmPassword,
-          style: TextStyle(color: _isMismatch ? errorRed : navySlate),
+          style: TextStyle(
+            color: _isMismatch ? errorRed : colorScheme.onSurface,
+          ),
           decoration: InputDecoration(
             hintText: 'Confirm New Password',
             hintStyle: TextStyle(
-              color: _isMismatch ? errorRed.withValues(alpha: 0.6) : greyText,
+              color: _isMismatch
+                  ? errorRed.withValues(alpha: 0.6)
+                  : colorScheme.onSurfaceVariant,
             ),
             prefixIcon: Icon(
               Icons.lock_outline,
-              color: _isMismatch ? errorRed : greyText,
+              color: _isMismatch ? errorRed : colorScheme.onSurfaceVariant,
             ),
             suffixIcon: IconButton(
               icon: Icon(
                 _obscureConfirmPassword
                     ? Icons.visibility_outlined
                     : Icons.visibility_off_outlined,
-                color: _isMismatch ? errorRed : greyText,
+                color: _isMismatch ? errorRed : colorScheme.onSurfaceVariant,
               ),
               onPressed: () {
                 setState(() {
@@ -328,14 +351,12 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
             ),
             filled: true,
             fillColor: _isMismatch
-                ? errorRed.withValues(alpha: 0.05)
-                : Colors.white,
+                ? errorRed.withValues(alpha: 0.08)
+                : theme.cardColor,
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
               borderSide: BorderSide(
-                color: _isMismatch
-                    ? errorRed
-                    : Colors.grey.withValues(alpha: 0.3),
+                color: _isMismatch ? errorRed : colorScheme.outline,
               ),
             ),
             focusedBorder: OutlineInputBorder(
